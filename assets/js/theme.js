@@ -1,17 +1,7 @@
-/**
- * theme.js — interaksi bersama untuk semua halaman publik Nexatech.
- *
- * Kenapa dipusatkan?
- * - Header publik dipakai di mainpage, katalog, Nexsearch, keranjang, profil,
- *   dan booking. Dropdown serta menu mobile harus berperilaku sama di semuanya.
- * - Toast juga dipakai beberapa halaman, jadi helper-nya ditaruh di sini agar
- *   tidak ada implementasi ganda.
- * - File ini tidak menyentuh data toko; semua data tetap berasal dari PHP.
- */
+
 (function () {
     "use strict";
 
-    // Jalankan callback segera jika DOM sudah siap, atau tunggu DOMContentLoaded.
     function onReady(callback) {
         if (document.readyState === "loading") {
             document.addEventListener("DOMContentLoaded", callback);
@@ -21,11 +11,7 @@
     }
 
     onReady(function () {
-        /*
-         * Daftar dropdown header.
-         * Menambah dropdown baru cukup menambahkan pasangan tombol-menu di sini;
-         * logika buka/tutup dan akses keyboard tidak perlu ditulis ulang.
-         */
+        
         var dropdowns = [
             { button: "notif-btn", menu: "notif-menu" },
             { button: "profile-btn", menu: "profile-menu" }
@@ -71,8 +57,6 @@
             if (event.key === "Escape") closeAll();
         });
 
-        // Menu mobile hanya ada di breakpoint kecil; elemennya tetap ada di DOM
-        // agar bisa dibuka/tutup tanpa memuat ulang halaman.
         var mobileButton = document.getElementById("mobile-menu-btn");
         var mobileMenu = document.getElementById("mobile-menu");
 
@@ -93,12 +77,7 @@
             });
         }
 
-        /*
-         * Tema publik: terang/gelap.
-         * Preferensi disimpan di localStorage. preferences.js sudah memasang
-         * kelas dark sebelum CSS dilukis, sedangkan bagian ini menyinkronkan
-         * label tombol dan menangani klik user.
-         */
+        
         var themeRoot = document.documentElement;
         var themeToggles = document.querySelectorAll("[data-theme-toggle]");
 
@@ -132,7 +111,6 @@
                     try {
                         localStorage.setItem("techhub-theme", dark ? "dark" : "light");
                     } catch (error) {
-                        // Tema tetap berubah untuk sesi ini jika localStorage diblokir.
                     }
                     syncThemeToggles();
                 });
@@ -140,21 +118,16 @@
             syncThemeToggles();
         }
 
-        // Label tombol tema ikut berubah saat bahasa diganti.
         document.addEventListener("techhub:languagechange", syncThemeToggles);
 
         if (window.lucide) {
             lucide.createIcons();
         }
 
-        /*
-         * Toast global: dipanggil halaman lain lewat window.techToast().
-         * Elemen dibuat dinamis supaya halaman tidak perlu menyiapkan markup toast.
-         */
+        
         window.techToast = function (message, type) {
             if (!message) return;
 
-            // Pesan dari PHP tetap bisa diterjemahkan jika ada di kamus i18n.
             if (window.techI18n && typeof window.techI18n.translate === "function") {
                 message = window.techI18n.translate(message);
             }
@@ -197,7 +170,6 @@
             toastMessage.remove();
         }
 
-        // Anchor internal di halaman yang sama digulir halus tanpa reload.
         var hashLinks = document.querySelectorAll('a[href*="#"]');
         hashLinks.forEach(function (link) {
             link.addEventListener("click", function () {

@@ -1,10 +1,5 @@
 <?php
-/**
- * Koneksi database Nexatech.
- *
- * Action dan view yang membutuhkan database memakai require_once file ini agar
- * kredensial hanya ditulis di satu tempat.
- */
+
 $host = "localhost";
 $root = "root";
 $pass = "";

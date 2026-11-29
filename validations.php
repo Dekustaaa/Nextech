@@ -1,77 +1,65 @@
 <?php
-/**
- * validations.php — pusat aturan validasi input form.
- *
- * Kenapa validasi dipisah dari action?
- * - Aturan dan pesan error tidak tersebar di banyak handler.
- * - Action tetap fokus pada alur simpan, redirect, dan flash message.
- * - Validasi di sini hanya memeriksa bentuk input. Pengecekan yang membutuhkan
- *   database (email unik, layanan/teknisi tersedia) tetap dilakukan di action
- *   atau repository karena membutuhkan koneksi.
- *
- * Setiap fungsi validasi mengembalikan string pesan error bila gagal, atau
- * null bila input lolos. Pola ini membuat action cukup menulis satu pengecekan.
- */
 
-/** Ambil teks dari array input dan rapikan spasi di awal/akhir. */
+
+
 function input_text($data, $key) {
     return trim((string)($data[$key] ?? ""));
 }
 
-/** Ambil angka dari array input; nilai yang bukan angka menjadi 0. */
+
 function input_number($data, $key) {
     return (int)($data[$key] ?? 0);
 }
 
-/** Email valid bila formatnya lolos filter bawaan PHP. */
+
 function validate_email($email) {
     return filter_var($email, FILTER_VALIDATE_EMAIL) !== false;
 }
 
-/** Nomor telepon boleh berisi angka, spasi, +, -, dan tanda kurung. */
+
 function validate_phone($telepon) {
     return preg_match('/^[0-9+()\-\s]{8,20}$/', $telepon) === 1;
 }
 
-/** Tanggal harus memakai format Y-m-d dan benar-benar ada di kalender. */
+
 function validate_date($tanggal) {
     $date = DateTime::createFromFormat("!Y-m-d", $tanggal);
     return $date !== false && $date->format("Y-m-d") === $tanggal;
 }
 
-/** Jam menerima format H:i atau H:i:s. */
+
 function validate_time($jam) {
     return preg_match('/^([01]\d|2[0-3]):[0-5]\d(:[0-5]\d)?$/', $jam) === 1;
 }
 
-/** ID harus bilangan bulat positif. */
+
 function validate_id($id) {
     return (int)$id > 0;
 }
 
-/** Nilai harus ada di daftar pilihan yang diizinkan. */
+
 function validate_choice($nilai, $daftar) {
     return in_array($nilai, $daftar, true);
 }
 
-/** Daftar status yang dipakai form booking admin. */
+
 function get_booking_statuses() {
     return ["Menunggu", "Dikonfirmasi", "Selesai", "Dibatalkan"];
 }
 
-/** Daftar status pengiriman/pesanan admin. */
+
 function get_order_statuses() {
     return ["Pending", "Diproses", "Dikirim", "Selesai", "Dibatalkan"];
 }
 
-/** Daftar status pembayaran admin. */
+
 function get_payment_statuses() {
     return ["Pending", "Lunas", "Gagal"];
 }
 
-// ---------- Validasi per form ----------
 
-/** Validasi form login admin maupun pelanggan. */
+
+
 function validate_login($input) {
     $email = input_text($input, "email");
     $password = (string)($input["password"] ?? "");
@@ -85,7 +73,7 @@ function validate_login($input) {
     return null;
 }
 
-/** Validasi form registrasi akun pelanggan. */
+
 function validate_register($input) {
     $nama = input_text($input, "nama");
     $email = input_text($input, "email");
@@ -103,7 +91,7 @@ function validate_register($input) {
     return null;
 }
 
-/** Validasi form profil admin/pelanggan. Password opsional saat tidak diganti. */
+
 function validate_profile($input) {
     $nama = input_text($input, "nama");
     $email = input_text($input, "email");
@@ -125,7 +113,7 @@ function validate_profile($input) {
     return null;
 }
 
-/** Validasi form tambah/edit kategori. */
+
 function validate_category($input) {
     $nama = input_text($input, "category_name");
 
@@ -135,7 +123,7 @@ function validate_category($input) {
     return null;
 }
 
-/** Validasi form tambah/edit produk. */
+
 function validate_product($input) {
     $nama = input_text($input, "product_name");
     $kategori = input_number($input, "category_id");
@@ -154,10 +142,7 @@ function validate_product($input) {
     return null;
 }
 
-/**
- * Validasi form booking (publik, user login, dan admin).
- * Pesan kolom wajib bisa diganti agar teks lama tiap halaman tetap sama.
- */
+
 function validate_booking($input, $pesan_wajib = "Semua kolom bertanda wajib harus diisi.") {
     $nama = input_text($input, "nama");
     $telepon = input_text($input, "telepon");
@@ -184,7 +169,7 @@ function validate_booking($input, $pesan_wajib = "Semua kolom bertanda wajib har
     return null;
 }
 
-/** Validasi nilai bintang pada form rating produk. */
+
 function validate_rating($input) {
     $rating = input_number($input, "rating");
 
@@ -194,7 +179,7 @@ function validate_rating($input) {
     return null;
 }
 
-/** Validasi form perubahan teknisi/status booking admin. */
+
 function validate_booking_update($input) {
     $id = input_number($input, "booking_id");
     $technician_id = input_number($input, "technician_id");
@@ -212,7 +197,7 @@ function validate_booking_update($input) {
     return null;
 }
 
-/** Validasi data pembayaran yang dikirim dari halaman checkout. */
+
 function validate_payment($input) {
     $no_order = input_text($input, "no_order");
     $metode = input_text($input, "metode");
@@ -230,7 +215,7 @@ function validate_payment($input) {
     return null;
 }
 
-/** Validasi form perubahan status pesanan dan pembayaran admin. */
+
 function validate_order_status($input) {
     $id = input_number($input, "order_id");
     $status = input_text($input, "status");

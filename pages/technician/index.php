@@ -1,16 +1,5 @@
 <?php
-/**
- * index.php (teknisi) — halaman booking teknisi Nexatech.
- *
- * Alur data:
- * 1. Ambil daftar teknisi dari tabel technicians dan layanan dari repository.
- * 2. Siapkan data awal untuk JavaScript (teknisi/layanan terpilih).
- * 3. Panggil layout.php agar header/footer sama dengan mainpage.
- * 4. Form dikirim ke actions/technician_booking.php untuk diproses PHP.
- *
- * Catatan: file ini hanya menampilkan dan memvalidasi di sisi browser.
- * Validasi akhir serta penyimpanan booking tetap dilakukan di actions/.
- */
+
 
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
@@ -19,13 +8,7 @@ if (session_status() === PHP_SESSION_NONE) {
 require_once __DIR__ . "/../../config/database.php";
 require_once __DIR__ . "/../../repositories/services.php";
 
-/* ------------------------------------------------------------------
- |  FOTO & PROFIL TAMBAHAN TEKNISI
- |  Foto utama diambil dari kolom photo_url di tabel technicians. Daftar
- |  cadangan hanya dipakai jika URL foto di database masih kosong.
- |  Pengalaman dan jumlah ulasan tetap dipetakan di sini karena belum
- |  tersedia kolomnya di database.
- * ------------------------------------------------------------------ */
+
 $foto_cadangan = [
     "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?w=400&h=400&fit=crop&crop=faces&q=80",
     "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=400&h=400&fit=crop&crop=faces&q=80",
@@ -34,9 +17,7 @@ $foto_cadangan = [
 $pengalaman_teknisi = [1 => 6, 2 => 4, 3 => 8, 4 => 5, 5 => 3];
 $ulasan_teknisi     = [1 => 84, 2 => 62, 3 => 120, 4 => 73, 5 => 41];
 
-/* ------------------------------------------------------------------
- |  AMBIL DATA TEKNISI
- * ------------------------------------------------------------------ */
+
 $semua_teknisi = [];
 $query = mysqli_query($conn, "SELECT * FROM technicians ORDER BY (status = 'tersedia') DESC, rating DESC, technician_id ASC");
 while ($row = mysqli_fetch_assoc($query)) {
@@ -60,14 +41,10 @@ $available_techs = array_values(array_filter($semua_teknisi, function ($t) {
 }));
 $teknisi_tampil = $available_techs;
 
-/* ------------------------------------------------------------------
- |  LAYANAN
- * ------------------------------------------------------------------ */
+
 $layanan = get_services($conn);
 
-/* ------------------------------------------------------------------
- |  FLASH MESSAGE
- * ------------------------------------------------------------------ */
+
 $old    = $_SESSION['booking_old'] ?? [];
 $error  = $_SESSION['booking_error'] ?? '';
 $sukses = $_SESSION['booking_sukses'] ?? null;
@@ -77,9 +54,7 @@ $nilai = function ($key, $default = '') use ($old) {
     return htmlspecialchars($old[$key] ?? $default);
 };
 
-/* ------------------------------------------------------------------
- |  TEKNISI & LAYANAN TERPILIH
- * ------------------------------------------------------------------ */
+
 $teknisi_awal = null;
 if (!empty($old['technician_id'])) {
     foreach ($teknisi_tampil as $t) {
@@ -108,9 +83,7 @@ if (!$layanan_awal && !empty($layanan)) {
 }
 $layanan_awal_id = $layanan_awal ? (int)$layanan_awal['service_id'] : 0;
 
-/* ------------------------------------------------------------------
- |  DATA UNTUK JAVASCRIPT
- * ------------------------------------------------------------------ */
+
 $data_js = [
     'technicians'       => $semua_teknisi,
     'services'          => array_map(function ($s) {
@@ -125,21 +98,17 @@ $data_js = [
     'selectedService'    => $layanan_awal_id,
     'success'            => $sukses,
 ];
-// Flag HEX_* mencegah data teks menutup tag <script> atau merusak atribut HTML.
+
 $data_js_json = json_encode($data_js, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);
 
-/* ------------------------------------------------------------------
- |  LAYOUT BERSAMA
- |  Header/footer dan aset global tidak lagi disalin di halaman ini.
- |  layout.php memuat theme.css + header yang sama dengan mainpage.
- * ------------------------------------------------------------------ */
+
 require_once __DIR__ . "/../../components/landing/layout.php";
 
-// Menandai menu Booking sebagai menu aktif di header bersama.
+
 $GLOBALS['activeNav'] = 'booking';
 
-// Aset tambahan khusus booking. theme.css tetap dimuat lebih dulu oleh layout,
-// lalu technician.css menambahkan komponen yang hanya dipakai halaman ini.
+
+
 $extraHead = '<meta name="description" content="Pesan teknisi profesional untuk kebutuhan perangkat Anda. Pilih teknisi, layanan, jadwal, dan kirim permintaan dalam satu halaman.">'
     . '<link rel="stylesheet" href="/PWL-SAS/assets/css/technician.css?v=' . filemtime(__DIR__ . '/../../assets/css/technician.css') . '">';
 
@@ -147,17 +116,15 @@ page_start('Booking Teknisi - Nexatech', $extraHead);
 ?>
 
 
-<!-- ================================================================
-     KONTEN
- * ================================================================ -->
-<!-- page-shell adalah pembungkus konten booking; <main> sudah disediakan layout.php. -->
+
+
 <div class="page-shell">
     <div class="booking-layout">
 
-        <!-- ================= KOLOM KIRI ================= -->
+        
         <section class="booking-main">
 
-            <!-- Hero -->
+            
             <section class="hero-card" aria-labelledby="hero-title">
                 <span class="hero-blob hero-blob-1" aria-hidden="true"></span>
                 <span class="hero-blob hero-blob-2" aria-hidden="true"></span>
@@ -189,7 +156,7 @@ page_start('Booking Teknisi - Nexatech', $extraHead);
                 </div>
             </section>
 
-            <!-- Panel utama -->
+            
             <section class="panel main-panel" aria-labelledby="available-title">
 
                 <div class="available-head">
@@ -274,7 +241,7 @@ page_start('Booking Teknisi - Nexatech', $extraHead);
 
                 <form action="/PWL-SAS/actions/technician_booking.php" method="POST" id="booking-form" class="booking-form" novalidate>
                     <div class="form-grid">
-                        <!-- Nama -->
+                        
                         <div class="field">
                             <label class="field-label" for="fullname">
                                 <i data-lucide="user-round" class="w-3.5 h-3.5"></i> Fullname
@@ -287,7 +254,7 @@ page_start('Booking Teknisi - Nexatech', $extraHead);
                             </div>
                         </div>
 
-                        <!-- Telepon -->
+                        
                         <div class="field">
                             <label class="field-label" for="phone">
                                 <i data-lucide="phone" class="w-3.5 h-3.5"></i> Phone Number
@@ -300,7 +267,7 @@ page_start('Booking Teknisi - Nexatech', $extraHead);
                             </div>
                         </div>
 
-                        <!-- Layanan -->
+                        
                         <div class="field">
                             <label class="field-label" for="service">
                                 <i data-lucide="wrench" class="w-3.5 h-3.5"></i> Type of Services
@@ -322,7 +289,7 @@ page_start('Booking Teknisi - Nexatech', $extraHead);
                             </div>
                         </div>
 
-                        <!-- Teknisi -->
+                        
                         <div class="field">
                             <label class="field-label" for="technician">
                                 <i data-lucide="user-round" class="w-3.5 h-3.5"></i> Technician
@@ -344,7 +311,7 @@ page_start('Booking Teknisi - Nexatech', $extraHead);
                             </div>
                         </div>
 
-                        <!-- Tanggal -->
+                        
                         <div class="field">
                             <label class="field-label" for="visit-date">
                                 <i data-lucide="calendar-days" class="w-3.5 h-3.5"></i> Date of Visit
@@ -357,7 +324,7 @@ page_start('Booking Teknisi - Nexatech', $extraHead);
                             </div>
                         </div>
 
-                        <!-- Jam -->
+                        
                         <div class="field">
                             <label class="field-label" for="visit-time">
                                 <i data-lucide="clock-3" class="w-3.5 h-3.5"></i> Time
@@ -369,7 +336,7 @@ page_start('Booking Teknisi - Nexatech', $extraHead);
                             </div>
                         </div>
 
-                        <!-- Alamat -->
+                        
                         <div class="field field-full">
                             <label class="field-label" for="address">
                                 <i data-lucide="map-pin" class="w-3.5 h-3.5"></i> Complete Address
@@ -381,7 +348,7 @@ page_start('Booking Teknisi - Nexatech', $extraHead);
                             </div>
                         </div>
 
-                        <!-- Catatan -->
+                        
                         <div class="field field-full">
                             <label class="field-label" for="notes">
                                 <i data-lucide="message-square-text" class="w-3.5 h-3.5"></i> Note/Complain
@@ -405,10 +372,10 @@ page_start('Booking Teknisi - Nexatech', $extraHead);
             </section>
         </section>
 
-        <!-- ================= KOLOM KANAN ================= -->
+        
         <aside class="booking-side" aria-label="Ringkasan booking">
 
-            <!-- Trusted -->
+            
             <section class="trusted-banner">
                 <span class="trusted-ring trusted-ring-1" aria-hidden="true"></span>
                 <span class="trusted-ring trusted-ring-2" aria-hidden="true"></span>
@@ -430,7 +397,7 @@ page_start('Booking Teknisi - Nexatech', $extraHead);
                 <span class="trusted-photo-fade" aria-hidden="true"></span>
             </section>
 
-            <!-- Ringkasan -->
+            
             <section class="panel summary-card" aria-label="Ringkasan">
                 <button type="button" class="summary-row" data-open-modal="summary">
                     <span class="summary-icon"><i data-lucide="clipboard-list" class="w-[19px] h-[19px]"></i></span>
@@ -465,7 +432,7 @@ page_start('Booking Teknisi - Nexatech', $extraHead);
                 </button>
             </section>
 
-            <!-- Teknisi terpilih -->
+            
             <section class="panel selected-section" aria-labelledby="selected-title">
                 <div class="selected-head">
                     <h2 id="selected-title" class="selected-title">Your Selected Technician</h2>
@@ -509,7 +476,7 @@ page_start('Booking Teknisi - Nexatech', $extraHead);
                 </div>
             </section>
 
-            <!-- Kenapa memilih kami -->
+            
             <section class="panel why-section" aria-labelledby="why-title">
                 <h2 id="why-title" class="why-title">Why Choose Us?</h2>
                 <div class="why-grid">
@@ -547,9 +514,7 @@ page_start('Booking Teknisi - Nexatech', $extraHead);
     </div>
 </div>
 
-<!-- ================================================================
-     MODAL: PILIH TEKNISI
- * ================================================================ -->
+
 <div id="modal-technician" class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-tech-title" aria-hidden="true">
     <div class="modal-backdrop" data-close-modal></div>
     <div class="modal-panel modal-panel-lg">
@@ -574,9 +539,7 @@ page_start('Booking Teknisi - Nexatech', $extraHead);
     </div>
 </div>
 
-<!-- ================================================================
-     MODAL: PILIH LAYANAN
- * ================================================================ -->
+
 <div id="modal-services" class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-service-title" aria-hidden="true">
     <div class="modal-backdrop" data-close-modal></div>
     <div class="modal-panel modal-panel-md">
@@ -595,9 +558,7 @@ page_start('Booking Teknisi - Nexatech', $extraHead);
     </div>
 </div>
 
-<!-- ================================================================
-     MODAL: RINGKASAN BOOKING
- * ================================================================ -->
+
 <div id="modal-summary" class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-summary-title" aria-hidden="true">
     <div class="modal-backdrop" data-close-modal></div>
     <div class="modal-panel modal-panel-md">
@@ -652,9 +613,7 @@ page_start('Booking Teknisi - Nexatech', $extraHead);
     </div>
 </div>
 
-<!-- ================================================================
-     MODAL: SUKSES
- * ================================================================ -->
+
 <div id="modal-success" class="modal" role="dialog" aria-modal="true" aria-labelledby="success-title" aria-hidden="true">
     <div class="modal-backdrop" data-close-modal></div>
     <div class="modal-panel modal-panel-md success-panel">
@@ -683,19 +642,14 @@ page_start('Booking Teknisi - Nexatech', $extraHead);
     </div>
 </div>
 
-<!-- Toast -->
+
 <div id="toast" class="toast" role="status" aria-live="polite">
     <span class="toast-icon"><i data-lucide="check" class="w-4 h-4"></i></span>
     <span id="toast-message" data-i18n-skip>Teknisi dipilih.</span>
 </div>
 
 <?php
-/**
- * Script halaman booking dimuat lewat layout agar urutannya benar:
- * 1) data PHP dikirim ke JavaScript,
- * 2) technician.js membaca data tersebut,
- * 3) layout menutup halaman dan menginisialisasi ikon Lucide.
- */
+
 $extraScripts = '<script>window.TECHHUB_BOOKING = ' . ($data_js_json ?: '{}') . ';</script>'
     . '<script src="/PWL-SAS/assets/js/technician.js?v=' . filemtime(__DIR__ . '/../../assets/js/technician.js') . '"></script>';
 

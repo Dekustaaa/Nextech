@@ -1,22 +1,11 @@
 <?php
-/**
- * mainpage.php — beranda toko Nexatech.
- *
- * Tugas halaman:
- * - Menampilkan hero, 6 kartu kategori + brand, dan daftar produk.
- * - Meneruskan pencarian produk lewat parameter ?q=.
- * - Memakai layout/header/footer bersama agar tampilan sama dengan halaman lain.
- *
- * Kenapa logika data dipisah ke repositories?
- * - Halaman tetap fokus pada tampilan, sedangkan query SQL dan aturan data
- *   berada di repositories/products.php, categories.php, brands.php, dan ratings.php.
- */
+
 
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
-// Repositori = kumpulan fungsi query; layout = kerangka HTML publik.
+
 require_once __DIR__ . "/config/database.php";
 require_once __DIR__ . "/repositories/products.php";
 require_once __DIR__ . "/repositories/categories.php";
@@ -26,7 +15,7 @@ require_once __DIR__ . "/components/landing/layout.php";
 
 $pesan = "";
 
-// Aksi hapus dari halaman lama tetap dipertahankan; redirect mencegah submit ganda.
+
 if (isset($_POST['hapus'])) {
     $id = (int)$_POST['id'];
     if ($id > 0 && delete_product($conn, $id)) {
@@ -38,7 +27,7 @@ if (isset($_POST['hapus'])) {
     exit;
 }
 
-// Data utama beranda: produk (opsional difilter keyword), kategori+brand, dan rating.
+
 $products = get_products($conn);
 $keyword = trim($_GET['q'] ?? '');
 if ($keyword !== '') {
@@ -47,7 +36,7 @@ if ($keyword !== '') {
 $categories = get_categories_with_brands($conn);
 $rating_produk = get_all_ratings($conn);
 
-// Menandai menu Homepage aktif di header bersama.
+
 $activeNav = 'home';
 $pageTitle = "Nexatech - Solusi Teknologi & Layanan Teknisi";
 page_start($pageTitle);
@@ -61,7 +50,7 @@ page_start($pageTitle);
         </div>
     <?php } ?>
 
-    <!-- ================= HERO ================= -->
+    
     <section class="home-hero reveal" aria-labelledby="home-title">
         <div class="home-hero-copy">
             <span class="home-badge">
@@ -132,7 +121,7 @@ page_start($pageTitle);
         </div>
     </section>
 
-    <!-- ================= KATEGORI ================= -->
+    
     <section class="home-section" id="kategori" aria-labelledby="kategori-title">
         <div class="home-section-head">
             <div>
@@ -145,11 +134,7 @@ page_start($pageTitle);
             </a>
         </div>
 
-        <!--
-            Setiap kartu memakai data dari category_brands.
-            Brand ditampilkan sebagai pill agar admin tidak perlu mengubah HTML
-            ketika menambah/mengurangi brand pada suatu kategori.
-        -->
+        
         <div class="home-category-grid grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-3.5">
             <?php foreach ($categories as $cat) { ?>
                 <a href="/PWL-SAS/pages/categories/index.php?kategori=<?php echo (int)$cat['category_id']; ?>" class="category-card">
@@ -177,7 +162,7 @@ page_start($pageTitle);
         </div>
     </section>
 
-    <!-- ================= PRODUK ================= -->
+    
     <section class="home-section" id="produk" aria-labelledby="produk-title">
         <div class="home-section-head">
             <div>
@@ -212,7 +197,7 @@ page_start($pageTitle);
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 <?php foreach ($products as $row) { ?>
                     <?php
-                    // Rating diambil sekali untuk semua produk agar tidak query di dalam loop.
+                    
                     $r = $rating_produk[$row['product_id']] ?? null;
                     $rata = $r ? round((float)$r['rata_rata'], 1) : 0;
                     $jumlah_rating = $r ? (int)$r['jumlah'] : 0;
@@ -269,7 +254,7 @@ page_start($pageTitle);
         <?php } ?>
     </section>
 
-    <!-- ================= CTA TEKNISI ================= -->
+    
     <section class="home-cta">
         <div class="home-cta-copy">
             <h2 class="home-cta-title">Perangkat bermasalah? Teknisi kami siap datang.</h2>

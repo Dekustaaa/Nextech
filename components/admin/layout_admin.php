@@ -1,28 +1,14 @@
 <?php
-/**
- * layout_admin.php — kerangka halaman admin Nexatech.
- *
- * Kenapa memakai fungsi admin_start()/admin_end()?
- * - Sidebar, topbar, breadcrumb, dan header halaman admin selalu sama.
- * - Dengan satu layout, perubahan navigasi cukup dilakukan di file ini.
- * - CSS admin dipusatkan di /assets/css/admin.css dan interaksinya di
- *   /assets/js/admin.js, sehingga file PHP fokus pada data dan markup.
- */
 
-/**
- * Membuka layout admin dan mencetak sidebar + topbar.
- *
- * @param string $judul   Judul halaman yang tampil di breadcrumb dan header.
- * @param string $desc    Deskripsi singkat halaman.
- * @param string $halaman Nama file aktif, dipakai untuk menandai menu.
- */
+
+
 function admin_start($judul, $desc, $halaman) {
-    // Data akun untuk kartu admin di sidebar dan topbar.
+    
     $nama = $_SESSION["nama"] ?? "Admin Nexatech";
     $email = $_SESSION["email"] ?? "admin@nexatech.id";
     $inisial = strtoupper(substr($nama, 0, 2));
 
-    // Menu utama admin: [label, ikon Lucide, file tujuan].
+    
     $menu = [
         ["Dashboard", "layout-dashboard", "dashboard.php"],
         ["Produk", "box", "products.php"],
@@ -74,7 +60,6 @@ function admin_start($judul, $desc, $halaman) {
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
-            // Samakan perilaku dark mode admin dengan storefront.
             darkMode: "class",
             theme: {
                 extend: {
@@ -99,18 +84,14 @@ function admin_start($judul, $desc, $halaman) {
             }
         };
     </script>
-    <!--
-        i18n.js dimuat sebelum admin.js agar kamus bahasa sudah tersedia.
-        admin.js tetap dimuat di head agar kelas dark bisa dipasang sebelum
-        CSS dilukis; CSS admin memakai cache-buster filemtime().
-    -->
+    
     <script src="/PWL-SAS/assets/js/i18n.js?v=<?php echo filemtime(__DIR__ . '/../../assets/js/i18n.js'); ?>"></script>
     <script src="/PWL-SAS/assets/js/admin.js?v=<?php echo filemtime(__DIR__ . '/../../assets/js/admin.js'); ?>"></script>
     <link rel="stylesheet" href="/PWL-SAS/assets/css/admin.css?v=<?php echo filemtime(__DIR__ . '/../../assets/css/admin.css'); ?>">
     <script src="https://unpkg.com/lucide@latest"></script>
 </head>
 <body class="admin-shell min-h-screen">
-    <!-- Sidebar tetap: brand, menu utama, tautan toko, logout, dan kartu admin. -->
+    
     <aside id="admin-sidebar" class="admin-sidebar">
         <a href="dashboard.php" class="admin-brand" aria-label="Nexatech Admin - Dashboard">
             <span class="admin-brand-mark">
@@ -155,11 +136,11 @@ function admin_start($judul, $desc, $halaman) {
         </div>
     </aside>
 
-    <!-- Overlay gelap di belakang sidebar saat menu mobile terbuka. -->
+    
     <div id="admin-overlay" class="admin-mobile-overlay" aria-hidden="true"></div>
 
     <main class="admin-main">
-        <!-- Topbar: tombol menu mobile, breadcrumb, tanggal, toggle tema, dan akun. -->
+        
         <div class="admin-topbar">
             <div class="admin-topbar-left">
                 <button type="button" id="admin-menu-btn" class="admin-menu-btn" aria-label="Buka menu admin" aria-expanded="false" aria-controls="admin-sidebar">
@@ -174,7 +155,7 @@ function admin_start($judul, $desc, $halaman) {
             </div>
 
             <div class="admin-topbar-right">
-                <!-- Tombol bahasa memakai kamus i18n yang sama dengan storefront. -->
+                
                 <button type="button" class="admin-lang-toggle" data-lang-toggle aria-label="Ganti bahasa" title="Ganti bahasa">
                     <i data-lucide="languages" class="w-[17px] h-[17px]"></i>
                     <span class="admin-lang-label" data-lang-label data-i18n-skip>ID</span>
@@ -198,7 +179,7 @@ function admin_start($judul, $desc, $halaman) {
             </div>
         </div>
 
-        <!-- Header halaman: eyebrow, judul, deskripsi, dan ikon konteks. -->
+        
         <section class="admin-page-head">
             <div class="admin-page-head-copy">
                 <p class="admin-page-eyebrow"><?php echo htmlspecialchars($pageEyebrow); ?></p>
@@ -219,7 +200,7 @@ function admin_end() {
         </div>
     </main>
 
-    <?php // Menu mobile, toggle tema, dan ikon ditangani assets/js/admin.js. ?>
+    <?php ?>
 </body>
 </html>
 <?php

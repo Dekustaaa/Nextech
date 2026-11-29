@@ -1,16 +1,5 @@
 <?php
-/**
- * pages/categories/index.php — katalog kategori + brand Nexatech.
- *
- * Alur:
- * 1. Ambil semua kategori beserta brand-nya dari repository.
- * 2. Tentukan kategori aktif dari ?kategori=; jika kosong/invalid pakai kategori pertama.
- * 3. Tentukan brand aktif dari ?brand=; brand harus milik kategori tersebut.
- * 4. Produk difilter dengan kombinasi kategori + brand, lalu ditampilkan.
- *
- * Kenapa memakai query string, bukan JavaScript?
- * - Filter tetap bekerja tanpa JavaScript dan URL bisa dibagikan/di-bookmark.
- */
+
 
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
@@ -22,10 +11,10 @@ require_once __DIR__ . "/../../repositories/products.php";
 require_once __DIR__ . "/../../repositories/ratings.php";
 require_once __DIR__ . "/../../components/landing/layout.php";
 
-// Satu query mengambil kategori + relasi brand agar tidak query per kartu.
+
 $kategori_list = get_categories_with_brands($conn);
 
-// Validasi kategori dari URL; nilai yang tidak dikenal diabaikan.
+
 $kategori_id = isset($_GET['kategori']) ? (int)$_GET['kategori'] : 0;
 $selected = null;
 foreach ($kategori_list as $kategori) {
@@ -38,7 +27,7 @@ if ($selected === null) {
     $selected = $kategori_list[0] ?? null;
 }
 
-// Brand hanya valid jika benar-benar terhubung ke kategori yang sedang aktif.
+
 $brand_slug = trim($_GET['brand'] ?? '');
 $brand_aktif = null;
 if ($selected !== null) {
@@ -53,12 +42,12 @@ if ($brand_slug !== '' && $brand_aktif === null) {
     $brand_slug = '';
 }
 
-// Dua daftar: semua produk kategori (untuk hitungan "Semua") dan hasil filter brand.
+
 $semua_produk_kategori = $selected ? get_products_by_category($conn, $selected['category_id']) : [];
 $products = $selected ? get_products_by_category($conn, $selected['category_id'], $brand_slug) : [];
 $rating_produk = get_all_ratings($conn);
 
-// Menandai menu All Product aktif di header bersama.
+
 $activeNav = 'products';
 $pageTitle = $selected
     ? $selected['category_name'] . " - Kategori & Brand | Nexatech"
@@ -100,7 +89,7 @@ page_start($pageTitle);
         </div>
     </section>
 
-    <!-- ================= KATEGORI ================= -->
+    
     <section class="home-section" id="kategori" aria-labelledby="pilih-kategori-title">
         <div class="home-section-head">
             <div>
@@ -135,7 +124,7 @@ page_start($pageTitle);
     </section>
 
     <?php if ($selected) { ?>
-        <!-- ================= BRAND ================= -->
+        
         <section class="home-section" id="brand" aria-labelledby="brand-title">
             <div class="home-section-head">
                 <div>
@@ -150,7 +139,7 @@ page_start($pageTitle);
                 <?php } ?>
             </div>
 
-            <!-- Kartu "Semua" + brand milik kategori aktif. -->
+            
             <div class="brand-grid">
                 <a href="/PWL-SAS/pages/categories/index.php?kategori=<?php echo (int)$selected['category_id']; ?>#produk"
                    class="brand-card<?php echo $brand_aktif === null ? ' is-active' : ''; ?>">
@@ -177,7 +166,7 @@ page_start($pageTitle);
             </div>
         </section>
 
-        <!-- ================= PRODUK ================= -->
+        
         <section class="home-section" id="produk" aria-labelledby="produk-kategori-title">
             <div class="home-section-head">
                 <div>

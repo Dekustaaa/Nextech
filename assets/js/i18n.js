@@ -1,25 +1,9 @@
-/**
- * i18n.js — kamus dan mesin ganti bahasa Nexatech (Indonesia / Inggris).
- *
- * Kenapa dipusatkan?
- * - Tombol bahasa ada di header publik dan panel admin. Keduanya memakai kamus
- *   yang sama agar istilah seperti "Keranjang", "Pesanan", dan "Teknisi" tidak
- *   diterjemahkan berbeda di tiap halaman.
- * - Teks yang sudah ada di markup tidak perlu diberi atribut satu per satu.
- *   Mesin ini mencari teks yang cocok dengan kamus, lalu menyimpan teks asli
- *   agar bisa dikembalikan saat bahasa diganti lagi.
- * - String yang dibuat JavaScript (mis. jumlah ulasan atau toast) bisa memakai
- *   window.techI18n.t("key", { variabel: nilai }).
- *
- * Catatan: hanya frasa yang ada di kamus yang diterjemahkan. Nama produk,
- * nama pelanggan, dan data lain dari database tetap apa adanya.
- */
+
 (function () {
     "use strict";
 
     var STORAGE_KEY = "techhub-lang";
     var currentLang = "id";
-    // Judul tab disimpan sebagai teks asli agar bisa diterjemahkan bolak-balik.
     var originalTitle = document.title;
 
     try {
@@ -28,16 +12,12 @@
             currentLang = savedLanguage;
         }
     } catch (error) {
-        // localStorage bisa diblokir; gunakan bahasa Indonesia sebagai default.
     }
 
     document.documentElement.lang = currentLang;
     document.documentElement.setAttribute("data-lang", currentLang);
 
-    /*
-     * KEYS dipakai untuk teks dinamis yang dibuat JavaScript.
-     * PHRASES dipakai untuk mencocokkan teks yang sudah tercetak di halaman.
-     */
+    
     var KEYS = Object.create(null);
     var PHRASES = Object.create(null);
     var PATTERNS = [];
@@ -61,9 +41,7 @@
         PATTERNS.push({ re: regex, id: id, en: en });
     }
 
-    /* ------------------------------------------------------------------
-       KUNCI UNTUK TEKS DINAMIS
-     * ------------------------------------------------------------------ */
+    
     key("reviews", "({count} Ulasan)", "({count} Reviews)");
     key("not_selected", "Belum dipilih", "Not selected");
     key("auto_select", "Pilih otomatis", "Auto select");
@@ -95,9 +73,7 @@
     key("enable_light", "Aktifkan mode terang", "Enable light mode");
     key("toggle_language", "Ganti ke bahasa Inggris", "Switch to Indonesian");
 
-    /* ------------------------------------------------------------------
-       KAMUS FRASA UMUM, HEADER, DAN FOOTER
-     * ------------------------------------------------------------------ */
+    
     add("Beranda", "Home", ["Homepage", "Home"]);
     add("Semua Produk", "All Products", ["All Product", "All Products"]);
     add("Nexsearch", "Nexsearch");
@@ -183,7 +159,7 @@
     add("Bayar", "Payment", ["Payment"]);
     add("Booking", "Booking");
 
-    /* Notifikasi contoh di dropdown header. */
+    
     add("Pesanan selesai", "Order completed", ["Order completed"]);
     add("Teknisi menyelesaikan perbaikan laptop Anda.", "A technician has completed your laptop repair.", ["A technician has completed your laptop repair."]);
     add("10 menit lalu", "10 minutes ago", ["10 minutes ago"]);
@@ -194,9 +170,7 @@
     add("Diskon 15% untuk layanan instalasi.", "15% off installation services.", ["15% off installation services."]);
     add("Kemarin", "Yesterday", ["Yesterday"]);
 
-    /* ------------------------------------------------------------------
-       BERANDA
-     * ------------------------------------------------------------------ */
+    
     add("Solusi teknologi lengkap untuk", "Complete technology solutions for", ["Complete technology solutions for"]);
     add("bisnis dan rumahan", "business and home", ["business and home"]);
     add("Beli produk teknologi, pesan jasa teknisi, dan kelola kebutuhan perangkat Anda dari satu tempat yang cepat, rapi, dan mudah dipahami.", "Buy technology products, book technician services, and manage your device needs from one fast, tidy, and easy-to-understand place.");
@@ -221,9 +195,7 @@
     add("Perangkat bermasalah? Teknisi kami siap datang.", "Device trouble? Our technicians are ready to come.");
     add("Pilih teknisi, tentukan layanan dan jadwal kunjungan. Proses cepat, harga transparan, dan teknisi terverifikasi.", "Choose a technician, select a service and visit schedule. Fast process, transparent pricing, and verified technicians.");
 
-    /* ------------------------------------------------------------------
-       KATALOG / KATEGORI
-     * ------------------------------------------------------------------ */
+    
     add("Katalog Nexatech", "Nexatech Catalog", ["Nexatech Catalog"]);
     add("Jelajahi kategori", "Explore categories", ["Explore categories"]);
     add("Pilih brand favoritmu untuk mempersempit pencarian.", "Choose your favorite brand to narrow the search.");
@@ -237,9 +209,7 @@
     add("Semua produk", "All products", ["All products"]);
     add("untuk brand", "for brand", ["for brand"]);
 
-    /* ------------------------------------------------------------------
-       NEXSEARCH / REKOMENDASI
-     * ------------------------------------------------------------------ */
+    
     add("Cari produk sesuai budget", "Find products by budget", ["Find products by budget"]);
     add("Masukkan budget dan kategori, kami carikan produk yang paling pas untuk Anda.", "Enter your budget and category, and we will find the best products for you.");
     add("Budget Anda (Rp)", "Your budget (Rp)", ["Your budget (Rp)"]);
@@ -265,9 +235,7 @@
     add("Hasil langsung tanpa proses panjang.", "Instant results without a long process.", ["Instant results without a long process."]);
     add("Cari Sesuai Budget", "Find by Budget", ["Find by Budget"]);
 
-    /* ------------------------------------------------------------------
-       BOOKING TEKNISI
-     * ------------------------------------------------------------------ */
+    
     add("Pesan Teknisi", "Book a Technician", ["Book a Technician"]);
     add("Temukan teknisi yang tepat", "Find the right technician", ["Find the right technician"]);
     add("untuk kebutuhan perangkat Anda", "for your device needs", ["for your device needs"]);
@@ -346,9 +314,7 @@
     add("Alamat lengkap", "Complete address", ["Complete address"]);
     add("Tutup", "Close", ["Close"]);
 
-    /* ------------------------------------------------------------------
-       BOOKING TEKNISI (HALAMAN LAMA)
-     * ------------------------------------------------------------------ */
+    
     add("Permintaan Layanan", "Service Request", ["Service Request"]);
     add("Buat permintaan layanan, pilih teknisi, dan pantau aktivitas pesanan Anda.", "Create a service request, choose a technician, and monitor your order activity.");
     add("Coba booking terbaru", "Try a new booking", ["Try a new booking"]);
@@ -368,9 +334,7 @@
     add("Belum ada teknisi", "No technician yet", ["No technician yet"]);
     add("Baru saja", "Just now", ["Just now"]);
 
-    /* ------------------------------------------------------------------
-       DETAIL PRODUK DAN ULASAN
-     * ------------------------------------------------------------------ */
+    
     add("Detail Produk", "Product Detail", ["Product Detail"]);
     add("populer", "popular", ["Popular"]);
     add("Lihat informasi produk, rating, dan ulasan pembeli sebelum membeli.", "View product information, ratings, and buyer reviews before purchasing.");
@@ -394,9 +358,7 @@
     add("Jadilah yang pertama memberi rating untuk produk ini.", "Be the first to rate this product.");
     add("Pengguna", "User", ["User"]);
 
-    /* ------------------------------------------------------------------
-       KERANJANG DAN CHECKOUT
-     * ------------------------------------------------------------------ */
+    
     add("Keranjang Anda", "Your Cart", ["Your Cart"]);
     add("Keranjang belanja", "Shopping cart", ["Shopping cart"]);
     add("Lengkapi pesanan produk dan layanan teknisi Anda sebelum melanjutkan ke checkout.", "Complete your product and technician service order before continuing to checkout.");
@@ -436,9 +398,7 @@
     add("item", "item", ["items"]);
     add("Qty", "Qty");
 
-    /* ------------------------------------------------------------------
-       AUTH DAN PROFIL
-     * ------------------------------------------------------------------ */
+    
     add("Akun Nexatech", "Nexatech Account", ["Nexatech Account"]);
     add("Gabung Nexatech", "Join Nexatech", ["Join Nexatech"]);
     add("Mulai perjalanan teknologi Anda bersama Nexatech.", "Start your technology journey with Nexatech.");
@@ -479,9 +439,7 @@
     add("Simpan perubahan", "Save changes", ["Save changes"]);
     add("Data akun Anda hanya digunakan untuk memproses pesanan dan layanan teknisi.", "Your account data is only used to process orders and technician services.");
 
-    /* ------------------------------------------------------------------
-       ADMIN
-     * ------------------------------------------------------------------ */
+    
     add("Panel Admin", "Admin Panel", ["Admin Panel"]);
     add("Panel admin", "Admin panel", ["Admin panel"]);
     add("Menu utama", "Main menu", ["Main menu"]);
@@ -585,9 +543,7 @@
     add("-- Pilih kategori --", "-- Choose a category --", ["-- Choose a category --"]);
     add("-- Pilih --", "-- Choose --", ["-- Choose --"]);
 
-    /* ------------------------------------------------------------------
-       POLA TEKS DINAMIS
-     * ------------------------------------------------------------------ */
+    
     pattern(/^1 kategori$/i, "1 kategori", "1 category");
     pattern(/^1 category$/i, "1 kategori", "1 category");
     pattern(/^(\d+)\s+kategori$/i, "$1 kategori", "$1 categories");
@@ -666,9 +622,7 @@
     pattern(/^© (\d{4}) Nexatech\. Teknologi untuk ide besarmu\.$/i, "© $1 Nexatech. Teknologi untuk ide besarmu.", "© $1 Nexatech. Technology for your big ideas.");
     pattern(/^© (\d{4}) Nexatech\. Technology for your big ideas\.$/i, "© $1 Nexatech. Teknologi untuk ide besarmu.", "© $1 Nexatech. Technology for your big ideas.");
 
-    /* ------------------------------------------------------------------
-       MESIN PENERJEMAH
-     * ------------------------------------------------------------------ */
+    
     function normalize(value) {
         return String(value == null ? "" : value).replace(/\s+/g, " ").trim();
     }
@@ -712,7 +666,6 @@
         return match[1] + translatePhrase(core) + match[3];
     }
 
-    // Menyimpan teks asli per text node/atribut agar bahasa bisa bolak-balik.
     var textState = new WeakMap();
     var attrState = new WeakMap();
 
@@ -721,11 +674,7 @@
         return !!element.closest("script, style, noscript, textarea, code, pre, svg, [data-i18n-skip], .notranslate");
     }
 
-    /*
-     * Atribut pada textarea tetap boleh diterjemahkan (placeholder, title,
-     * aria-label), tetapi isi textarea tidak boleh disentuh karena merupakan
-     * data yang sedang diketik pengguna.
-     */
+    
     function shouldSkipAttribute(element) {
         if (!element || !element.closest) return true;
         return !!element.closest("script, style, noscript, code, pre, svg, [data-i18n-skip], .notranslate");
@@ -740,7 +689,6 @@
 
         var state = textState.get(node);
         if (!state || state.applied !== current) {
-            // Teks berubah dari luar mesin i18n (mis. hasil render JavaScript).
             state = { original: current, applied: current };
             textState.set(node, state);
         }
@@ -776,16 +724,9 @@
         }
     }
 
-    /*
-     * Judul tab ikut diterjemahkan per segmen. Pemisah " - " dan " | " dipertahankan
-     * agar format judul halaman admin/publik tidak berubah.
-     */
+    
     function translateTitle(value) {
-        /*
-         * Selalu pecah per segmen. Menerjemahkan seluruh judul lebih dulu bisa
-         * memicu pola seperti "^Produk (.+)$" dan merusak judul admin
-         * "Produk - Nexatech Admin".
-         */
+        
         return String(value).split(/(\s+[|–—-]\s+)/).map(function (part) {
             if (/^\s+[|–—-]\s+$/.test(part)) return part;
             return translateText(part);
@@ -793,7 +734,6 @@
     }
 
     function syncDocumentTitle() {
-        // Judul server sudah berbahasa Indonesia; hanya perlu diterjemahkan saat EN.
         document.title = currentLang === "en" ? translateTitle(originalTitle) : originalTitle;
     }
 
@@ -859,7 +799,6 @@
         try {
             localStorage.setItem(STORAGE_KEY, currentLang);
         } catch (error) {
-            // Preferensi tetap berlaku untuk sesi ini meskipun localStorage diblokir.
         }
 
         apply();
@@ -875,7 +814,6 @@
         syncLanguageUI();
     }
 
-    // API publik dipakai theme.js, admin.js, dan technician.js.
     window.techI18n = {
         get lang() {
             return currentLang;

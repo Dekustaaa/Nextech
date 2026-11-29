@@ -1,14 +1,7 @@
 <?php
-/**
- * Query rating dan ulasan produk.
- *
- * Menyediakan ringkasan rating untuk katalog, rating milik satu user, daftar
- * ulasan produk, dan penyimpanan rating. Query dikumpulkan di sini agar halaman
- * produk tidak menghitung agregat sendiri dan aturan satu-user-satu-rating
- * tetap terpusat.
- */
+
 function get_all_ratings($conn) {
-    // Satu query agregat untuk semua produk, lalu di-index per product_id agar view tidak query berulang (N+1).
+    
     $query = mysqli_query($conn, "SELECT product_id, ROUND(AVG(rating), 1) AS rata_rata, COUNT(*) AS jumlah FROM product_ratings GROUP BY product_id");
     $data = [];
     while ($row = mysqli_fetch_assoc($query)) {
@@ -18,7 +11,7 @@ function get_all_ratings($conn) {
 }
 
 function get_rating_summary($conn, $product_id) {
-    // AVG/COUNT untuk satu produk; hasil kosong dikembalikan sebagai nol agar perhitungan di view aman.
+    
     $product_id = (int)$product_id;
     $stmt = mysqli_prepare($conn, "SELECT ROUND(AVG(rating), 1) AS rata_rata, COUNT(*) AS jumlah FROM product_ratings WHERE product_id = ?");
     mysqli_stmt_bind_param($stmt, "i", $product_id);
@@ -33,7 +26,7 @@ function get_rating_summary($conn, $product_id) {
 }
 
 function get_user_rating($conn, $product_id, $user_id) {
-    // Dipakai untuk menentukan update/insert dan menampilkan rating yang sudah pernah diberikan user.
+    
     $product_id = (int)$product_id;
     $user_id = (int)$user_id;
     $stmt = mysqli_prepare($conn, "SELECT * FROM product_ratings WHERE product_id = ? AND user_id = ? LIMIT 1");
@@ -46,7 +39,7 @@ function get_user_rating($conn, $product_id, $user_id) {
 }
 
 function get_product_reviews($conn, $product_id) {
-    // LEFT JOIN users agar ulasan tetap tampil meskipun akun penulisnya sudah tidak ada.
+    
     $product_id = (int)$product_id;
     $stmt = mysqli_prepare($conn, "SELECT product_ratings.*, users.full_name
             FROM product_ratings
@@ -65,8 +58,8 @@ function get_product_reviews($conn, $product_id) {
 }
 
 function save_rating($conn, $product_id, $user_id, $rating, $review) {
-    // Upsert manual: cek rating user untuk produk ini, lalu UPDATE jika sudah ada atau INSERT jika belum.
-    // Aturan bisnis: satu user hanya punya satu rating per produk.
+    
+    
     $product_id = (int)$product_id;
     $user_id = (int)$user_id;
     $rating = (int)$rating;

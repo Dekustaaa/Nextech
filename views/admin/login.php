@@ -1,12 +1,8 @@
 <?php
-/**
- * login.php (admin) — halaman masuk khusus administrator.
- * Markup dan CSS-nya sengaja dipisah dari login user agar alur admin jelas:
- * form ini mengirim parameter asal=admin ke actions/login.php.
- */
+
 session_start();
 
-// Pesan gagal login disimpan sementara di session, lalu dihapus setelah dibaca.
+
 $pesan = $_SESSION["auth_pesan"] ?? "";
 unset($_SESSION["auth_pesan"]);
 ?>
@@ -22,14 +18,14 @@ unset($_SESSION["auth_pesan"]);
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <!-- Aset admin dipakai bersama oleh layout dan halaman login. -->
+    
     <script src="/PWL-SAS/assets/js/i18n.js?v=<?php echo filemtime(__DIR__ . '/../../assets/js/i18n.js'); ?>"></script>
     <script src="/PWL-SAS/assets/js/admin.js?v=<?php echo filemtime(__DIR__ . '/../../assets/js/admin.js'); ?>"></script>
     <link rel="stylesheet" href="/PWL-SAS/assets/css/admin.css?v=<?php echo filemtime(__DIR__ . '/../../assets/css/admin.css'); ?>">
     <script src="https://unpkg.com/lucide@latest"></script>
 </head>
 <body class="admin-login-page">
-    <!-- Kontrol tampilan tetap di pojok kanan atas halaman login admin. -->
+    
     <div class="admin-login-controls">
         <button type="button" class="admin-lang-toggle" data-lang-toggle aria-label="Ganti bahasa" title="Ganti bahasa">
             <i data-lucide="languages" class="w-[17px] h-[17px]"></i>
@@ -42,7 +38,7 @@ unset($_SESSION["auth_pesan"]);
     </div>
 
     <div class="admin-login-card">
-        <!-- Panel kiri: branding dan ringkasan manfaat admin panel. -->
+        
         <aside class="admin-login-visual">
             <a href="/PWL-SAS/mainpage.php" class="admin-login-brand">
                 <span class="admin-login-brand-mark">
@@ -76,24 +72,23 @@ unset($_SESSION["auth_pesan"]);
             </div>
         </aside>
 
-        <!-- Panel kanan: form login; asal=admin dipakai actions/login.php
-             untuk mengarahkan ke dashboard admin, bukan halaman user. -->
+        
         <main class="admin-login-form">
-            <!-- Sambutan singkat sebelum form; pesan error muncul tepat di bawah blok ini. -->
+            
             <div class="admin-login-form-head">
                 <p>Selamat datang kembali</p>
                 <h2>Login Admin</h2>
                 <span>Masuk dengan akun admin untuk melanjutkan ke dashboard.</span>
             </div>
 
-            <?php // Pesan gagal login dari actions/login.php (sudah di-escape sebelum ditampilkan). ?>
+            <?php ?>
             <?php if ($pesan != "") { ?>
                 <div class="admin-login-alert" role="alert">
                     <?php echo htmlspecialchars($pesan); ?>
                 </div>
             <?php } ?>
 
-            <!-- Form admin: hidden asal=admin menentukan redirect ke dashboard admin setelah sukses. -->
+            
             <form action="/PWL-SAS/actions/login.php" method="POST">
                 <input type="hidden" name="asal" value="admin">
 
@@ -126,6 +121,6 @@ unset($_SESSION["auth_pesan"]);
         </main>
     </div>
 
-    <?php // Inisialisasi ikon dan preferensi tema ditangani assets/js/admin.js. ?>
+    <?php ?>
 </body>
 </html>

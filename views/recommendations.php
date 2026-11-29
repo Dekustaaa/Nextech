@@ -1,14 +1,5 @@
 <?php
-/**
- * Halaman Nexsearch: rekomendasi produk berdasarkan budget.
- *
- * Jika parameter GET budget terisi, halaman mencari produk dengan harga di bawah
- * budget (opsional difilter kategori), mengambil produk termahal sebagai
- * "paling cocok", lalu menampilkan maksimal 6 alternatif lain. Bila tidak ada
- * yang masuk budget, produk termurah ditampilkan sebagai saran. Rating produk
- * diambil dari repositories/ratings.php. Form pencarian mengirim GET ke halaman
- * ini sendiri agar hasil bisa di-refresh/dibagikan lewat URL.
- */
+
 session_start();
 require_once __DIR__ . "/../config/database.php";
 require_once __DIR__ . "/../repositories/ratings.php";
@@ -21,17 +12,17 @@ $lainnya  = [];
 $termurah = null;
 $sudah_cari = false;
 
-// ---------- Kalau form sudah dikirim ----------
-// Pencarian memakai GET agar hasil bisa di-bookmark atau dibagikan lewat URL.
+
+
 if (isset($_GET['budget']) && $_GET['budget'] != '') {
 
     $sudah_cari = true;
 
-    // Bersihkan karakter non-angka (mis. titik pemisah ribuan) sebelum dikonversi ke integer.
+    
     $budget   = (int) preg_replace('/\D/', '', $_GET['budget']);
     $kategori = (int) ($_GET['kategori'] ?? 0);
 
-    // Filter kategori dibangun kondisional; nilai sudah di-cast int sehingga aman disisipkan ke query.
+    
     $where_kat = "";
     if ($kategori > 0) {
         $where_kat = "AND p.category_id = $kategori";
@@ -44,18 +35,18 @@ if (isset($_GET['budget']) && $_GET['budget'] != '') {
                                   WHERE p.price <= $budget $where_kat
                                   ORDER BY p.price DESC");
 
-    // Kumpulkan hasil query ke array agar mudah diambil produk pertama dan sisanya.
+    
     $hasil = [];
     while ($row = mysqli_fetch_assoc($query)) {
         $hasil[] = $row;
     }
 
     if (count($hasil) > 0) {
-        // Produk termahal yang masih masuk budget dianggap paling "worth it" untuk ditonjolkan.
+        
         $terbaik = $hasil[0];
         $lainnya = array_slice($hasil, 1, 6);
     } else {
-        // Tidak ada yang cocok: cari produk termurah (masih menghormati filter kategori) sebagai saran.
+        
         $q2 = mysqli_query($conn, "SELECT p.*, c.category_name, b.brand_name
                                    FROM products p
                                    LEFT JOIN categories c ON p.category_id = c.category_id
@@ -66,9 +57,9 @@ if (isset($_GET['budget']) && $_GET['budget'] != '') {
     }
 }
 
-// Daftar kategori untuk dropdown
+
 $daftar_kategori = mysqli_query($conn, "SELECT * FROM categories");
-// Rating dipakai untuk bintang pada kartu terbaik dan kartu alternatif.
+
 $rating_produk = get_all_ratings($conn);
 
 $activeNav = 'nexsearch';
@@ -86,8 +77,8 @@ page_start("Nexsearch - Cari Sesuai Budget - Nexatech");
         <span class="page-hero-icon" aria-hidden="true"><i data-lucide="search"></i></span>
     </section>
 
-    <!-- ================= FORM BUDGET ================= -->
-    <!-- action kosong berarti submit ke halaman ini sendiri (GET), mempertahankan parameter di URL. -->
+    
+    
     <form action="" method="GET" class="th-card th-card-pad">
         <div class="grid grid-cols-1 gap-4 md:grid-cols-12 md:items-end">
             <div class="md:col-span-5">
@@ -101,7 +92,7 @@ page_start("Nexsearch - Cari Sesuai Budget - Nexatech");
                 <label for="kategori" class="th-label"><i data-lucide="layout-grid"></i> Kategori</label>
                 <select name="kategori" id="kategori" class="th-select">
                     <option value="0">Semua kategori</option>
-                    <?php // Opsi yang sedang dipilih ditandai selected supaya filter terlihat setelah submit. ?>
+                    <?php ?>
                     <?php while ($k = mysqli_fetch_assoc($daftar_kategori)) { ?>
                         <option value="<?php echo (int)$k['category_id']; ?>"
                             <?php if ($kategori == $k['category_id']) { echo 'selected'; } ?>>
@@ -121,7 +112,7 @@ page_start("Nexsearch - Cari Sesuai Budget - Nexatech");
 
         <div class="mt-3 flex flex-wrap items-center gap-2 text-[10px] text-slate-500">
             <span class="font-semibold">Contoh budget:</span>
-            <?php // Pintasan budget umum; kategori yang aktif ikut diteruskan. ?>
+            <?php ?>
             <?php foreach ([5000000, 10000000, 15000000, 20000000] as $contoh) { ?>
                 <a href="?budget=<?php echo $contoh; ?>&kategori=<?php echo (int)$kategori; ?>"
                    class="rounded-full border border-slate-200 bg-white px-2.5 py-1 font-semibold text-slate-600 transition-colors hover:border-brand-200 hover:bg-brand-50 hover:text-brand-700">
@@ -136,12 +127,12 @@ page_start("Nexsearch - Cari Sesuai Budget - Nexatech");
         <?php if ($terbaik) { ?>
 
             <?php
-            // Hitung sisa budget dan persentase pemakaian untuk progress bar.
+            
             $sisa   = $budget - $terbaik['price'];
             $persen = $budget > 0 ? min(100, round($terbaik['price'] / $budget * 100)) : 0;
             ?>
 
-            <!-- ================= PRODUK PALING COCOK ================= -->
+            
             <section class="relative mt-5 rounded-[20px] border-2 border-brand-500 bg-white p-4 shadow-[0_24px_46px_-32px_rgba(37,99,235,0.5)] sm:p-5">
                 <span class="absolute left-5 top-0 -translate-y-1/2 rounded-full bg-gradient-to-r from-brand-600 to-brand-700 px-3.5 py-1.5 text-[9.5px] font-extrabold text-white shadow-sm">
                     <i data-lucide="award" class="mr-1 inline h-3 w-3"></i>
@@ -166,7 +157,7 @@ page_start("Nexsearch - Cari Sesuai Budget - Nexatech");
 
                         <?php $r_terbaik = $rating_produk[$terbaik['product_id']] ?? null; ?>
                         <div class="mt-2 flex items-center gap-1">
-                            <?php // Bintang diisi sesuai rata-rata rating; produk tanpa rating memakai bintang abu-abu. ?>
+                            <?php ?>
                             <?php for ($i = 1; $i <= 5; $i++) { ?>
                                 <i data-lucide="star" class="w-4 h-4 <?php echo $r_terbaik && $i <= round((float)$r_terbaik['rata_rata']) ? "text-amber-400 fill-amber-400" : "text-slate-300"; ?>"></i>
                             <?php } ?>
@@ -190,7 +181,7 @@ page_start("Nexsearch - Cari Sesuai Budget - Nexatech");
                         </div>
 
                         <div class="mt-4 flex flex-wrap gap-2">
-                            <!-- Aksi cepat: tambah ke keranjang lewat action, atau buka halaman detail produk. -->
+                            
                             <a href="../actions/cart.php?aksi=tambah&jenis=produk&id=<?php echo (int)$terbaik['product_id']; ?>"
                                class="th-btn th-btn-primary">
                                 <i data-lucide="shopping-cart" class="w-4 h-4"></i>
@@ -206,7 +197,7 @@ page_start("Nexsearch - Cari Sesuai Budget - Nexatech");
                 </div>
             </section>
 
-            <!-- ================= PILIHAN LAINNYA ================= -->
+            
             <?php if (count($lainnya) > 0) { ?>
                 <section class="mt-6">
                     <div class="home-section-head">
@@ -219,7 +210,7 @@ page_start("Nexsearch - Cari Sesuai Budget - Nexatech");
 
                     <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                         <?php foreach ($lainnya as $p) { ?>
-                            <?php // Ambil rating per produk; null berarti belum ada ulasan. ?>
+                            <?php ?>
                             <?php $r_lain = $rating_produk[$p['product_id']] ?? null; ?>
                             <article class="product-card">
                                 <div>
@@ -268,8 +259,8 @@ page_start("Nexsearch - Cari Sesuai Budget - Nexatech");
 
         <?php } else { ?>
 
-            <!-- ================= TIDAK ADA YANG COCOK ================= -->
-            <!-- Empty state memberi konteks: produk termurah dan selisih budget bila datanya ada. -->
+            
+            
             <div class="empty-state mt-5">
                 <span class="empty-state-icon !bg-amber-50 !text-amber-500"><i data-lucide="search-x" class="w-5 h-5"></i></span>
                 <h3 class="empty-state-title">Belum ada produk dalam budget ini</h3>
@@ -292,7 +283,7 @@ page_start("Nexsearch - Cari Sesuai Budget - Nexatech");
 
     <?php } else { ?>
 
-        <!-- Tampilan awal sebelum pencarian: penjelasan singkat cara kerja Nexsearch. -->
+        
         <div class="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
             <div class="th-card th-card-pad flex items-center gap-3">
                 <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-50 text-brand-600"><i data-lucide="wallet" class="w-4 h-4"></i></span>

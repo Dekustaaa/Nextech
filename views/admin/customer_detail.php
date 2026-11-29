@@ -20,9 +20,9 @@ if (!$p) {
 }
 
 
-$riwayat = get_customer_orders($conn, $id);
+$history = get_customer_orders($conn, $id);
 
-admin_start("Profil Pelanggan", "Detail profil dan riwayat belanja " . $p["full_name"] . ".", "customers.php");
+admin_start("Profile Customers", "Details profile and history belanja " . $p["full_name"] . ".", "customers.php");
 ?>
 <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
     <div class="xl:col-span-4 bg-white rounded-2xl border border-slate-100 p-5 space-y-3">
@@ -41,38 +41,38 @@ admin_start("Profil Pelanggan", "Detail profil dan riwayat belanja " . $p["full_
             <span class="font-semibold text-slate-900"><?php echo htmlspecialchars($p["email"]); ?></span>
         </div>
         <div class="flex justify-between text-xs text-slate-500">
-            <span>Telepon</span>
+            <span>Phone</span>
             <span class="font-semibold text-slate-900"><?php echo htmlspecialchars($p["phone_number"] ?? "-"); ?></span>
         </div>
         <div class="flex justify-between text-xs text-slate-500">
-            <span>Tanggal lahir</span>
+            <span>Date lahir</span>
             <span class="font-semibold text-slate-900"><?php echo htmlspecialchars($p["date_of_birth"] ?? "-"); ?></span>
         </div>
         <div class="text-xs text-slate-500">
-            <p class="mb-1">Alamat</p>
-            <p class="font-semibold text-slate-900"><?php echo htmlspecialchars($p["address"] ?? "Belum diisi"); ?></p>
+            <p class="mb-1">Address</p>
+            <p class="font-semibold text-slate-900"><?php echo htmlspecialchars($p["address"] ?? "Not yet diisi"); ?></p>
         </div>
-        <a href="customers.php" class="block text-center border border-slate-300 text-slate-700 text-sm font-medium py-3 rounded-xl">Kembali</a>
+        <a href="customers.php" class="block text-center border border-slate-300 text-slate-700 text-sm font-medium py-3 rounded-xl">Back</a>
     </div>
     <div class="xl:col-span-8 bg-white rounded-2xl border border-slate-100 p-5">
-        <h2 class="font-bold text-slate-900 mb-4">Riwayat pesanan (<?php echo count($riwayat); ?>)</h2>
+        <h2 class="font-bold text-slate-900 mb-4">History orders (<?php echo count($history); ?>)</h2>
         <div class="overflow-x-auto">
             <table class="w-full text-xs">
                 <thead>
                     <tr class="text-left text-slate-500 border-b border-slate-100">
                         <th class="py-2 font-medium">Order</th>
-                        <th class="py-2 font-medium">Tanggal</th>
+                        <th class="py-2 font-medium">Date</th>
                         <th class="py-2 font-medium">Bayar</th>
                         <th class="py-2 font-medium">Status</th>
                         <th class="py-2 font-medium">Total</th>
                     </tr>
                 </thead>
                 <tbody>
-                    <?php if (count($riwayat) == 0) { ?>
+                    <?php if (count($history) == 0) { ?>
                         
-                        <tr><td colspan="5" class="py-8 text-center text-slate-400">Belum pernah belanja.</td></tr>
+                        <tr><td colspan="5" class="py-8 text-center text-slate-400">Not yet pernah belanja.</td></tr>
                     <?php } ?>
-                    <?php foreach ($riwayat as $r) { ?>
+                    <?php foreach ($history as $r) { ?>
                         
                         <tr class="border-b border-slate-50 last:border-0">
                             <td class="py-3 font-bold text-slate-900">#<?php echo $r["order_id"]; ?></td>

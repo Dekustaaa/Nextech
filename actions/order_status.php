@@ -9,11 +9,11 @@ require_admin();
 
 $id = input_number($_POST, "order_id");
 $status = input_text($_POST, "status");
-$bayar = input_text($_POST, "payment_status");
+$payment = input_text($_POST, "payment_status");
 
 $error = validate_order_status($_POST);
 if ($error !== null) {
-    $_SESSION["admin_pesan"] = $error;
+    $_SESSION["admin_message"] = $error;
     header("Location: /PWL-SAS/views/admin/orders.php");
     exit;
 }
@@ -21,10 +21,10 @@ if ($error !== null) {
 if ($status !== "") {
     update_order_status($conn, $id, $status);
 }
-if ($bayar !== "") {
-    update_payment_status($conn, $id, $bayar);
+if ($payment !== "") {
+    update_payment_status($conn, $id, $payment);
 }
 
-$_SESSION["admin_pesan"] = "Pesanan berhasil diubah.";
+$_SESSION["admin_message"] = "Orders berhasil diubah.";
 header("Location: /PWL-SAS/views/admin/orders.php");
 exit;

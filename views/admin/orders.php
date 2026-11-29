@@ -11,40 +11,40 @@ require_once __DIR__ . "/../../repositories/dashboard.php";
 require_admin();
 
 
-$pesanan = get_orders($conn);
+$order = get_orders($conn);
 
 
-$pesan = $_SESSION["admin_pesan"] ?? "";
-unset($_SESSION["admin_pesan"]);
+$message = $_SESSION["admin_message"] ?? "";
+unset($_SESSION["admin_message"]);
 
-admin_start("Pesanan", "Lihat status bayar dan status paket, ubah kalau ada yang lunas atau dikirim.", "orders.php");
+admin_start("Orders", "View status bayar and status paket, change kalau available that lunas atau dikirim.", "orders.php");
 ?>
-<?php if ($pesan != "") { ?>
+<?php if ($message != "") { ?>
     
     <div class="bg-emerald-50 border border-emerald-100 text-emerald-700 text-sm rounded-2xl p-4">
-        <?php echo htmlspecialchars($pesan); ?>
+        <?php echo htmlspecialchars($message); ?>
     </div>
 <?php } ?>
 <div class="bg-white rounded-2xl border border-slate-100 p-5">
-    <h2 class="font-bold text-slate-900 mb-4">Daftar pesanan (<?php echo count($pesanan); ?>)</h2>
+    <h2 class="font-bold text-slate-900 mb-4">Register orders (<?php echo count($order); ?>)</h2>
     <div class="overflow-x-auto">
         <table class="w-full text-xs">
             <thead>
                 <tr class="text-left text-slate-500 border-b border-slate-100">
                     <th class="py-2 font-medium">Order</th>
-                    <th class="py-2 font-medium">Pelanggan</th>
+                    <th class="py-2 font-medium">Customers</th>
                     <th class="py-2 font-medium">Bayar</th>
                     <th class="py-2 font-medium">Paket</th>
                     <th class="py-2 font-medium">Total</th>
-                    <th class="py-2 font-medium">Ubah</th>
+                    <th class="py-2 font-medium">Change</th>
                 </tr>
             </thead>
             <tbody>
-                <?php if (count($pesanan) == 0) { ?>
+                <?php if (count($order) == 0) { ?>
                     
-                    <tr><td colspan="6" class="py-8 text-center text-slate-400">Belum ada pesanan.</td></tr>
+                    <tr><td colspan="6" class="py-8 text-center text-slate-400">Not yet available orders.</td></tr>
                 <?php } ?>
-                <?php foreach ($pesanan as $o) { ?>
+                <?php foreach ($order as $o) { ?>
                     
                     <tr class="border-b border-slate-50 last:border-0">
                         <td class="py-4">
@@ -74,15 +74,15 @@ admin_start("Pesanan", "Lihat status bayar dan status paket, ubah kalau ada yang
                                     <option value="">Bayar</option>
                                     <option value="Pending">Pending</option>
                                     <option value="Lunas">Lunas</option>
-                                    <option value="Gagal">Gagal</option>
+                                    <option value="Failed">Failed</option>
                                 </select>
                                 <select name="status" class="border border-slate-200 rounded-lg px-2 py-1.5 text-[11px]">
                                     <option value="">Paket</option>
                                     <option value="Pending">Pending</option>
                                     <option value="Diproses">Diproses</option>
                                     <option value="Dikirim">Dikirim</option>
-                                    <option value="Selesai">Selesai</option>
-                                    <option value="Dibatalkan">Dibatalkan</option>
+                                    <option value="Completed">Completed</option>
+                                    <option value="Cancelled">Cancelled</option>
                                 </select>
                                 <button class="bg-brand-600 hover:bg-brand-700 text-white text-[11px] font-semibold px-3 py-1.5 rounded-lg">OK</button>
                             </form>

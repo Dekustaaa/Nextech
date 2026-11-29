@@ -10,23 +10,23 @@ require_login();
 
 
 
-$layanan = [];
+$services = [];
 $q = mysqli_query($conn, "SELECT * FROM services");
 while ($row = mysqli_fetch_assoc($q)) {
-    $layanan[] = $row;
+    $services[] = $row;
 }
 
 
 
-$teknisi = [];
+$technicians = [];
 $q = mysqli_query($conn, "SELECT * FROM technicians WHERE status = 'tersedia' ORDER BY rating DESC");
 while ($row = mysqli_fetch_assoc($q)) {
-    $teknisi[] = $row;
+    $technicians[] = $row;
 }
 
 
 
-$aktivitas = [];
+$activity = [];
 $q = mysqli_query($conn, "SELECT b.no_booking, b.status, b.created_at, s.service_name, t.technician_name
                           FROM bookings b
                           LEFT JOIN services s    ON b.service_id    = s.service_id
@@ -34,35 +34,35 @@ $q = mysqli_query($conn, "SELECT b.no_booking, b.status, b.created_at, s.service
                           ORDER BY b.created_at DESC
                           LIMIT 5");
 while ($row = mysqli_fetch_assoc($q)) {
-    $aktivitas[] = $row;
+    $activity[] = $row;
 }
 
 
 
-function time_ago($waktu) {
-    $selisih = time() - strtotime($waktu);
+function time_ago($time) {
+    $difference = time() - strtotime($time);
 
-    if ($selisih < 60)       { return "Baru saja"; }
-    if ($selisih < 3600)     { return floor($selisih / 60) . " menit lalu"; }
-    if ($selisih < 86400)    { return floor($selisih / 3600) . " jam lalu"; }
-    return floor($selisih / 86400) . " hari lalu";
+    if ($difference < 60)       { return "New saja"; }
+    if ($difference < 3600)     { return floor($difference / 60) . " menit lalu"; }
+    if ($difference < 86400)    { return floor($difference / 3600) . " time lalu"; }
+    return floor($difference / 86400) . " hari lalu";
 }
 
 
 
-$badge_status = [
+$status_badges = [
     'Menunggu'     => 'th-badge-amber',
     'Dikonfirmasi' => 'th-badge-blue',
-    'Selesai'      => 'th-badge-green',
-    'Dibatalkan'   => 'th-badge-slate'
+    'Completed'      => 'th-badge-green',
+    'Cancelled'   => 'th-badge-slate'
 ];
 
 
-$pesan = $_SESSION['pesan_booking'] ?? null;
-unset($_SESSION['pesan_booking']);
+$message = $_SESSION['booking_message'] ?? null;
+unset($_SESSION['booking_message']);
 
 $activeNav = 'booking';
-page_start("Booking Teknisi - Nexatech");
+page_start("Booking Technicians - Nexatech");
 ?>
 
 <div class="page-wrap page-wrap-narrow">
@@ -70,8 +70,8 @@ page_start("Booking Teknisi - Nexatech");
     <section class="page-hero reveal" aria-labelledby="booking-title">
         <div class="page-hero-copy">
             <p class="page-eyebrow">Service Request</p>
-            <h1 id="booking-title" class="page-title">Booking teknisi</h1>
-            <p class="page-subtitle">Buat permintaan layanan, pilih teknisi, dan pantau aktivitas pesanan Anda.</p>
+            <h1 id="booking-title" class="page-title">Booking technicians</h1>
+            <p class="page-subtitle">Buat permintaan services, choose technicians, and pantau aktivitas orders You.</p>
             <div class="page-hero-actions">
                 <a href="/PWL-SAS/pages/technician/" class="th-btn th-btn-primary th-btn-sm">
                     <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
@@ -84,10 +84,10 @@ page_start("Booking Teknisi - Nexatech");
 
     
     <?php ?>
-    <?php if ($pesan) { ?>
-        <div class="th-alert <?php echo $pesan[0] == 'sukses' ? 'th-alert-success' : 'th-alert-danger'; ?> mb-4" role="status">
-            <i data-lucide="<?php echo $pesan[0] == 'sukses' ? 'check-circle-2' : 'alert-circle'; ?>" class="w-4 h-4 shrink-0"></i>
-            <span><?php echo htmlspecialchars($pesan[1]); ?></span>
+    <?php if ($message) { ?>
+        <div class="th-alert <?php echo $message[0] == 'success' ? 'th-alert-success' : 'th-alert-danger'; ?> mb-4" role="status">
+            <i data-lucide="<?php echo $message[0] == 'success' ? 'check-circle-2' : 'alert-circle'; ?>" class="w-4 h-4 shrink-0"></i>
+            <span><?php echo htmlspecialchars($message[1]); ?></span>
         </div>
     <?php } ?>
 
@@ -102,28 +102,28 @@ page_start("Booking Teknisi - Nexatech");
                         <i data-lucide="calendar-plus" class="w-4 h-4"></i>
                     </span>
                     <div>
-                        <h2 class="th-card-title">Buat permintaan baru</h2>
-                        <p class="th-card-sub">Isi detail kunjungan teknisi.</p>
+                        <h2 class="th-card-title">Buat permintaan new</h2>
+                        <p class="th-card-sub">Isi details kunjungan technicians.</p>
                     </div>
                 </div>
             </div>
 
             <div class="th-form-grid">
                 <div>
-                    <label for="nama" class="th-label"><i data-lucide="user-round"></i> Nama lengkap</label>
-                    <input type="text" id="nama" name="nama" required class="th-input" placeholder="Nama lengkap">
+                    <label for="name" class="th-label"><i data-lucide="user-round"></i> Name full</label>
+                    <input type="text" id="name" name="name" required class="th-input" placeholder="Name full">
                 </div>
                 <div>
-                    <label for="telepon" class="th-label"><i data-lucide="phone"></i> No. WhatsApp / telepon</label>
-                    <input type="text" id="telepon" name="telepon" required placeholder="08xxxxxxxxxx" class="th-input">
+                    <label for="phone" class="th-label"><i data-lucide="phone"></i> No. WhatsApp / phone</label>
+                    <input type="text" id="phone" name="phone" required placeholder="08xxxxxxxxxx" class="th-input">
                 </div>
 
                 <div>
-                    <label for="service_id" class="th-label"><i data-lucide="wrench"></i> Jenis layanan</label>
+                    <label for="service_id" class="th-label"><i data-lucide="wrench"></i> Service type</label>
                     <select name="service_id" id="service_id" required class="th-select">
-                        <option value="">-- Pilih layanan --</option>
+                        <option value="">-- Choose services --</option>
                         <?php ?>
-                        <?php foreach ($layanan as $s) { ?>
+                        <?php foreach ($services as $s) { ?>
                             <option value="<?php echo (int)$s['service_id']; ?>">
                                 <?php echo htmlspecialchars($s['service_name']); ?> (mulai Rp <?php echo number_format($s['base_price'], 0, ',', '.'); ?>)
                             </option>
@@ -131,11 +131,11 @@ page_start("Booking Teknisi - Nexatech");
                     </select>
                 </div>
                 <div>
-                    <label for="technician_id" class="th-label"><i data-lucide="user-round-check"></i> Teknisi</label>
+                    <label for="technician_id" class="th-label"><i data-lucide="user-round-check"></i> Technicians</label>
                     <select name="technician_id" id="technician_id" class="th-select">
-                        <option value="0">Pilih otomatis</option>
+                        <option value="0">Choose otomatis</option>
                         <?php ?>
-                        <?php foreach ($teknisi as $t) { ?>
+                        <?php foreach ($technicians as $t) { ?>
                             <option value="<?php echo (int)$t['technician_id']; ?>">
                                 <?php echo htmlspecialchars($t['technician_name']); ?> - <?php echo htmlspecialchars($t['specialty']); ?>
                             </option>
@@ -144,23 +144,23 @@ page_start("Booking Teknisi - Nexatech");
                 </div>
 
                 <div>
-                    <label for="tanggal" class="th-label"><i data-lucide="calendar"></i> Tanggal kunjungan</label>
+                    <label for="date" class="th-label"><i data-lucide="calendar"></i> Date kunjungan</label>
                     
-                    <input type="date" id="tanggal" name="tanggal" required min="<?php echo date('Y-m-d'); ?>" class="th-input">
+                    <input type="date" id="date" name="date" required min="<?php echo date('Y-m-d'); ?>" class="th-input">
                 </div>
                 <div>
-                    <label for="jam" class="th-label"><i data-lucide="clock"></i> Jam</label>
-                    <input type="time" id="jam" name="jam" required class="th-input">
+                    <label for="time" class="th-label"><i data-lucide="clock"></i> Time</label>
+                    <input type="time" id="time" name="time" required class="th-input">
                 </div>
 
                 <div class="th-field-full">
-                    <label for="alamat" class="th-label"><i data-lucide="map-pin"></i> Alamat lengkap</label>
-                    <textarea name="alamat" id="alamat" required class="th-textarea" placeholder="Alamat lengkap kunjungan"></textarea>
+                    <label for="address" class="th-label"><i data-lucide="map-pin"></i> Address full</label>
+                    <textarea name="address" id="address" required class="th-textarea" placeholder="Address full kunjungan"></textarea>
                 </div>
 
                 <div class="th-field-full">
-                    <label for="keluhan" class="th-label"><i data-lucide="message-square"></i> Keluhan / catatan</label>
-                    <textarea name="keluhan" id="keluhan" class="th-textarea" placeholder="Contoh: Laptop mati total setelah terjatuh"></textarea>
+                    <label for="complaint" class="th-label"><i data-lucide="message-square"></i> Complaint / notes</label>
+                    <textarea name="complaint" id="complaint" class="th-textarea" placeholder="Example: Laptop mati total setelah terjatuh"></textarea>
                 </div>
 
                 <div class="th-field-full">
@@ -179,19 +179,19 @@ page_start("Booking Teknisi - Nexatech");
             <section class="th-card th-card-pad">
                 <div class="th-card-head">
                     <div>
-                        <h2 class="th-card-title">Teknisi tersedia</h2>
+                        <h2 class="th-card-title">Technicians available</h2>
                         <p class="th-card-sub">Siap membantu hari ini.</p>
                     </div>
-                    <span class="th-badge th-badge-green"><?php echo count($teknisi); ?> online</span>
+                    <span class="th-badge th-badge-green"><?php echo count($technicians); ?> online</span>
                 </div>
 
-                <?php if (count($teknisi) == 0) { ?>
+                <?php if (count($technicians) == 0) { ?>
                     
-                    <p class="text-[11px] leading-relaxed text-slate-500">Semua teknisi sedang bertugas. Permintaan Anda tetap bisa dikirim.</p>
+                    <p class="text-[11px] leading-relaxed text-slate-500">All technicians sedang bertugas. Permintaan You tetap bisa dikirim.</p>
                 <?php } ?>
 
                 <div class="space-y-3">
-                    <?php foreach ($teknisi as $t) { ?>
+                    <?php foreach ($technicians as $t) { ?>
                         <div class="flex items-center gap-3 rounded-xl border border-slate-100 p-2.5">
                             <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-brand-600 to-brand-800 text-[10px] font-bold text-white">
                                 <?php echo htmlspecialchars(strtoupper(substr($t['technician_name'], 0, 2))); ?>
@@ -202,7 +202,7 @@ page_start("Booking Teknisi - Nexatech");
                             </div>
                             <div class="shrink-0 text-right">
                                 <p class="text-[10.5px] font-bold text-slate-900">&#9733; <?php echo htmlspecialchars($t['rating']); ?></p>
-                                <p class="text-[9px] font-semibold text-emerald-600">Tersedia</p>
+                                <p class="text-[9px] font-semibold text-emerald-600">Available</p>
                             </div>
                         </div>
                     <?php } ?>
@@ -218,12 +218,12 @@ page_start("Booking Teknisi - Nexatech");
                     </div>
                 </div>
 
-                <?php if (count($aktivitas) == 0) { ?>
-                    <p class="text-[11px] text-slate-500">Belum ada aktivitas.</p>
+                <?php if (count($activity) == 0) { ?>
+                    <p class="text-[11px] text-slate-500">Not yet available aktivitas.</p>
                 <?php } ?>
 
                 <div class="space-y-3.5">
-                    <?php foreach ($aktivitas as $a) { ?>
+                    <?php foreach ($activity as $a) { ?>
                         
                         <div class="flex gap-2.5">
                             <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
@@ -233,11 +233,11 @@ page_start("Booking Teknisi - Nexatech");
                                 <p class="truncate text-[11px] font-bold text-slate-900"><?php echo htmlspecialchars($a['service_name']); ?></p>
                                 <p class="truncate text-[9.5px] text-slate-500">
                                     #<?php echo htmlspecialchars($a['no_booking']); ?>
-                                    &bull; <?php echo htmlspecialchars($a['technician_name'] ?: 'Belum ada teknisi'); ?>
+                                    &bull; <?php echo htmlspecialchars($a['technician_name'] ?: 'Not yet available technicians'); ?>
                                 </p>
                                 <p class="mt-0.5 text-[9px] text-slate-400"><?php echo time_ago($a['created_at']); ?></p>
                             </div>
-                            <span class="th-badge <?php echo $badge_status[$a['status']] ?? 'th-badge-slate'; ?> self-start">
+                            <span class="th-badge <?php echo $status_badges[$a['status']] ?? 'th-badge-slate'; ?> self-start">
                                 <?php echo htmlspecialchars($a['status']); ?>
                             </span>
                         </div>

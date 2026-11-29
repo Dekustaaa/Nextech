@@ -13,53 +13,53 @@ $checkoutError = $_SESSION["checkout_error"] ?? "";
 unset($_SESSION["checkout_error"]);
 
 if (!isset($_SESSION['cart']))    { $_SESSION['cart'] = []; }
-if (!isset($_SESSION['layanan'])) { $_SESSION['layanan'] = []; }
+if (!isset($_SESSION['services'])) { $_SESSION['services'] = []; }
 
 
-if (count($_SESSION['cart']) == 0 && count($_SESSION['layanan']) == 0) {
+if (count($_SESSION['cart']) == 0 && count($_SESSION['services']) == 0) {
     header("Location: cart.php");
     exit;
 }
 
 $subtotal    = 0;
-$daftar_item = [];
+$item_list = [];
 
 
 
-foreach ($_SESSION['cart'] as $id => $jumlah) {
+foreach ($_SESSION['cart'] as $id => $count) {
     $id = (int)$id;
     $query  = mysqli_query($conn, "SELECT * FROM products WHERE product_id = $id");
-    $produk = mysqli_fetch_assoc($query);
-    if (!$produk) { continue; }
+    $products = mysqli_fetch_assoc($query);
+    if (!$products) { continue; }
 
-    $sub       = $produk['price'] * $jumlah;
+    $sub       = $products['price'] * $count;
     $subtotal += $sub;
 
-    $daftar_item[] = [
-        'nama'      => $produk['product_name'],
-        'deskripsi' => $produk['description'],
-        'gambar'    => $produk['url'],
-        'qty'       => $jumlah,
+    $item_list[] = [
+        'name'      => $products['product_name'],
+        'description' => $products['description'],
+        'gambar'    => $products['url'],
+        'qty'       => $count,
         'subtotal'  => $sub
     ];
 }
 
 
 
-foreach ($_SESSION['layanan'] as $id => $jumlah) {
+foreach ($_SESSION['services'] as $id => $count) {
     $id = (int)$id;
     $query   = mysqli_query($conn, "SELECT * FROM services WHERE service_id = $id");
-    $layanan = mysqli_fetch_assoc($query);
-    if (!$layanan) { continue; }
+    $services = mysqli_fetch_assoc($query);
+    if (!$services) { continue; }
 
-    $sub       = $layanan['base_price'] * $jumlah;
+    $sub       = $services['base_price'] * $count;
     $subtotal += $sub;
 
-    $daftar_item[] = [
-        'nama'      => $layanan['service_name'],
-        'deskripsi' => $layanan['description'],
+    $item_list[] = [
+        'name'      => $services['service_name'],
+        'description' => $services['description'],
         'gambar'    => '',
-        'qty'       => $jumlah,
+        'qty'       => $count,
         'subtotal'  => $sub
     ];
 }
@@ -85,11 +85,11 @@ page_start("Checkout - Nexatech");
     <section class="page-hero reveal" aria-labelledby="checkout-title">
         <div class="page-hero-copy">
             <p class="page-eyebrow">Secure Checkout</p>
-            <h1 id="checkout-title" class="page-title">Selesaikan pesanan Anda</h1>
-            <p class="page-subtitle">Periksa ringkasan belanja, pilih metode pembayaran, lalu konfirmasi pesanan.</p>
+            <h1 id="checkout-title" class="page-title">Selesaikan orders You</h1>
+            <p class="page-subtitle">Periksa ringkasan belanja, choose method payment, lalu konfirmasi orders.</p>
             <div class="page-hero-actions">
-                <span class="th-badge th-badge-blue"><i data-lucide="lock" class="w-3 h-3"></i> Pembayaran aman</span>
-                <span class="th-badge th-badge-green"><i data-lucide="shield-check" class="w-3 h-3"></i> Garansi resmi</span>
+                <span class="th-badge th-badge-blue"><i data-lucide="lock" class="w-3 h-3"></i> Payment secure</span>
+                <span class="th-badge th-badge-green"><i data-lucide="shield-check" class="w-3 h-3"></i> Warranty official</span>
             </div>
         </div>
         <span class="page-hero-icon" aria-hidden="true"><i data-lucide="credit-card"></i></span>
@@ -102,18 +102,18 @@ page_start("Checkout - Nexatech");
             <div class="th-card-head">
                 <div>
                     <h2 id="items-title" class="th-card-title">Ringkasan belanja</h2>
-                    <p class="th-card-sub">Produk dan layanan yang akan diproses.</p>
+                    <p class="th-card-sub">Products and services that will diproses.</p>
                 </div>
-                <span class="th-badge th-badge-blue"><?php echo count($daftar_item); ?> item</span>
+                <span class="th-badge th-badge-blue"><?php echo count($item_list); ?> item</span>
             </div>
 
             <div class="divide-y divide-slate-100">
-                <?php foreach ($daftar_item as $item) { ?>
+                <?php foreach ($item_list as $item) { ?>
                     <div class="flex items-center gap-3.5 py-3.5 first:pt-0 last:pb-0">
                         <?php if ($item['gambar'] != '') { ?>
                             
                             <div class="cart-thumb !h-16 !w-16">
-                                <img src="<?php echo htmlspecialchars($item['gambar']); ?>" alt="<?php echo htmlspecialchars($item['nama']); ?>">
+                                <img src="<?php echo htmlspecialchars($item['gambar']); ?>" alt="<?php echo htmlspecialchars($item['name']); ?>">
                             </div>
                         <?php } else { ?>
                             
@@ -123,8 +123,8 @@ page_start("Checkout - Nexatech");
                         <?php } ?>
 
                         <div class="min-w-0 flex-1">
-                            <h3 class="truncate text-[12.5px] font-extrabold text-slate-900"><?php echo htmlspecialchars($item['nama']); ?></h3>
-                            <p class="mt-0.5 truncate text-[10.5px] text-slate-500"><?php echo htmlspecialchars($item['deskripsi']); ?></p>
+                            <h3 class="truncate text-[12.5px] font-extrabold text-slate-900"><?php echo htmlspecialchars($item['name']); ?></h3>
+                            <p class="mt-0.5 truncate text-[10.5px] text-slate-500"><?php echo htmlspecialchars($item['description']); ?></p>
                             <span class="th-badge th-badge-slate mt-1.5">Qty <?php echo (int)$item['qty']; ?></span>
                         </div>
 
@@ -141,8 +141,8 @@ page_start("Checkout - Nexatech");
                     <strong>Rp <?php echo number_format($subtotal, 0, ',', '.'); ?></strong>
                 </div>
                 <div class="summary-list-row mt-2">
-                    <span>Biaya layanan</span>
-                    <strong class="text-emerald-600">Gratis</strong>
+                    <span>Biaya services</span>
+                    <strong class="text-emerald-600">Free</strong>
                 </div>
                 <div class="summary-total mt-3">
                     <span>Total</span>
@@ -160,18 +160,18 @@ page_start("Checkout - Nexatech");
 
             <div class="th-card-head">
                 <div>
-                    <h2 class="th-card-title">Ringkasan pesanan</h2>
+                    <h2 class="th-card-title">Ringkasan orders</h2>
                     <p class="th-card-sub">Order #<?php echo htmlspecialchars($no_order); ?></p>
                 </div>
-                <span class="th-badge th-badge-green"><i data-lucide="shield-check" class="w-3 h-3"></i> Aman</span>
+                <span class="th-badge th-badge-green"><i data-lucide="shield-check" class="w-3 h-3"></i> Secure</span>
             </div>
 
             <div class="space-y-2.5">
-                <?php foreach ($daftar_item as $item) { ?>
+                <?php foreach ($item_list as $item) { ?>
                     <div class="flex items-center gap-2.5">
                         <?php if ($item['gambar'] != '') { ?>
                             <div class="cart-thumb !h-10 !w-10 !rounded-lg">
-                                <img src="<?php echo htmlspecialchars($item['gambar']); ?>" alt="<?php echo htmlspecialchars($item['nama']); ?>">
+                                <img src="<?php echo htmlspecialchars($item['gambar']); ?>" alt="<?php echo htmlspecialchars($item['name']); ?>">
                             </div>
                         <?php } else { ?>
                             
@@ -181,7 +181,7 @@ page_start("Checkout - Nexatech");
                         <?php } ?>
 
                         <div class="min-w-0 flex-1">
-                            <p class="truncate text-[11px] font-bold text-slate-900"><?php echo htmlspecialchars($item['nama']); ?></p>
+                            <p class="truncate text-[11px] font-bold text-slate-900"><?php echo htmlspecialchars($item['name']); ?></p>
                             <p class="text-[9.5px] text-slate-500">Qty <?php echo (int)$item['qty']; ?></p>
                         </div>
 
@@ -203,11 +203,11 @@ page_start("Checkout - Nexatech");
 
             <div class="mt-4">
                 
-                <label for="metode" class="th-label">
+                <label for="method" class="th-label">
                     <i data-lucide="wallet"></i>
-                    Metode pembayaran
+                    Method payment
                 </label>
-                <select name="metode" id="metode" class="th-select">
+                <select name="method" id="method" class="th-select">
                     
                     <option value="Kartu kredit">Kartu kredit</option>
                     <option value="Transfer bank">Transfer bank</option>
@@ -228,12 +228,12 @@ page_start("Checkout - Nexatech");
             
             <a href="cart.php" class="th-btn th-btn-outline th-btn-full mt-2">
                 <i data-lucide="arrow-left" class="w-4 h-4"></i>
-                Kembali ke keranjang
+                Back ke cart
             </a>
 
             <div class="mt-4 flex items-start gap-2 rounded-xl bg-emerald-50 p-3 text-[10px] leading-relaxed text-slate-600">
                 <i data-lucide="shield-check" class="mt-0.5 h-4 w-4 shrink-0 text-emerald-600"></i>
-                <span>Pembayaran aman dengan enkripsi SSL dan garansi produk resmi.</span>
+                <span>Payment secure with encryption SSL and warranty product official.</span>
             </div>
         </form>
     </div>

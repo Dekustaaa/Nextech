@@ -9,94 +9,94 @@ require_once __DIR__ . "/../../config/database.php";
 require_once __DIR__ . "/../../repositories/services.php";
 
 
-$foto_cadangan = [
+$fallback_photos = [
     "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?w=400&h=400&fit=crop&crop=faces&q=80",
     "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=400&h=400&fit=crop&crop=faces&q=80",
     "https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=400&h=400&fit=crop&crop=faces&q=80",
 ];
-$pengalaman_teknisi = [1 => 6, 2 => 4, 3 => 8, 4 => 5, 5 => 3];
-$ulasan_teknisi     = [1 => 84, 2 => 62, 3 => 120, 4 => 73, 5 => 41];
+$technician_experience = [1 => 6, 2 => 4, 3 => 8, 4 => 5, 5 => 3];
+$technician_reviews     = [1 => 84, 2 => 62, 3 => 120, 4 => 73, 5 => 41];
 
 
-$semua_teknisi = [];
+$all_technicians = [];
 $query = mysqli_query($conn, "SELECT * FROM technicians ORDER BY (status = 'tersedia') DESC, rating DESC, technician_id ASC");
 while ($row = mysqli_fetch_assoc($query)) {
     $id = (int)$row['technician_id'];
-    $semua_teknisi[] = [
+    $all_technicians[] = [
         'id'         => $id,
-        'nama'       => $row['technician_name'],
-        'spesialis'  => $row['specialty'] ?: 'Teknisi umum',
-        'telepon'    => $row['phone'] ?? '',
+        'name'       => $row['technician_name'],
+        'spesialis'  => $row['specialty'] ?: 'Technicians umum',
+        'phone'    => $row['phone'] ?? '',
         'rating'     => (float)$row['rating'],
-        'status'     => $row['status'] ?: 'tersedia',
-        'online'     => ($row['status'] ?? '') === 'tersedia',
-        'foto'       => !empty($row['photo_url']) ? $row['photo_url'] : $foto_cadangan[($id - 1) % count($foto_cadangan)],
-        'pengalaman' => $pengalaman_teknisi[$id] ?? (3 + ($id % 5)),
-        'ulasan'     => $ulasan_teknisi[$id] ?? (20 + $id * 7),
+        'status'     => $row['status'] ?: 'available',
+        'online'     => ($row['status'] ?? '') === 'available',
+        'foto'       => !empty($row['photo_url']) ? $row['photo_url'] : $fallback_photos[($id - 1) % count($fallback_photos)],
+        'experience' => $technician_experience[$id] ?? (3 + ($id % 5)),
+        'reviews'     => $technician_reviews[$id] ?? (20 + $id * 7),
     ];
 }
 
-$available_techs = array_values(array_filter($semua_teknisi, function ($t) {
+$available_techs = array_values(array_filter($all_technicians, function ($t) {
     return $t['online'];
 }));
-$teknisi_tampil = $available_techs;
+$visible_technicians = $available_techs;
 
 
-$layanan = get_services($conn);
+$services = get_services($conn);
 
 
 $old    = $_SESSION['booking_old'] ?? [];
 $error  = $_SESSION['booking_error'] ?? '';
-$sukses = $_SESSION['booking_sukses'] ?? null;
+$success = $_SESSION['booking_sukses'] ?? null;
 unset($_SESSION['booking_old'], $_SESSION['booking_error'], $_SESSION['booking_sukses']);
 
-$nilai = function ($key, $default = '') use ($old) {
+$value = function ($key, $default = '') use ($old) {
     return htmlspecialchars($old[$key] ?? $default);
 };
 
 
-$teknisi_awal = null;
+$initial_technician = null;
 if (!empty($old['technician_id'])) {
-    foreach ($teknisi_tampil as $t) {
+    foreach ($visible_technicians as $t) {
         if ((int)$t['id'] === (int)$old['technician_id']) {
-            $teknisi_awal = $t;
+            $initial_technician = $t;
             break;
         }
     }
 }
-if (!$teknisi_awal && !empty($teknisi_tampil)) {
-    $teknisi_awal = $teknisi_tampil[0];
+if (!$initial_technician && !empty($visible_technicians)) {
+    $initial_technician = $visible_technicians[0];
 }
-$teknisi_awal_id = $teknisi_awal ? (int)$teknisi_awal['id'] : 0;
+$initial_technician_id = $initial_technician ? (int)$initial_technician['id'] : 0;
 
-$layanan_awal = null;
+$initial_services = null;
 if (!empty($old['service_id'])) {
-    foreach ($layanan as $s) {
+    foreach ($services as $s) {
         if ((int)$s['service_id'] === (int)$old['service_id']) {
-            $layanan_awal = $s;
+            $initial_services = $s;
             break;
         }
     }
 }
-if (!$layanan_awal && !empty($layanan)) {
-    $layanan_awal = $layanan[0];
+if (!$initial_services && !empty($services)) {
+    $initial_services = $services[0];
 }
-$layanan_awal_id = $layanan_awal ? (int)$layanan_awal['service_id'] : 0;
+$initial_service_id = $initial_services ? (int)$initial_services['service_id'] : 0;
 
 
 $data_js = [
-    'technicians'       => $semua_teknisi,
+    'technicians'       => $all_technicians,
     'services'          => array_map(function ($s) {
         return [
             'id'          => (int)$s['service_id'],
-            'nama'        => $s['service_name'],
-            'harga'       => (float)$s['base_price'],
-            'deskripsi'   => $s['description'] ?? '',
+            'name'        => $s['service_name'],
+            'price'       => (float)$s['base_price'],
+            'description'   => $s['description'] ?? '',
         ];
-    }, $layanan),
-    'selectedTechnician' => $teknisi_awal_id,
-    'selectedService'    => $layanan_awal_id,
-    'success'            => $sukses,
+    }, $services),
+    'selectedTechnician' => $initial_technician_id,
+    'selectedService'    => $initial_service_id,
+    'success'            => $success,
 ];
 
 $data_js_json = json_encode($data_js, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);
@@ -109,10 +109,10 @@ $GLOBALS['activeNav'] = 'booking';
 
 
 
-$extraHead = '<meta name="description" content="Pesan teknisi profesional untuk kebutuhan perangkat Anda. Pilih teknisi, layanan, jadwal, dan kirim permintaan dalam satu halaman.">'
+$extraHead = '<meta name="description" content="Order technicians profesional for needs devices You. Choose technicians, services, schedule, and kirim permintaan in satu page.">'
     . '<link rel="stylesheet" href="/PWL-SAS/assets/css/technician.css?v=' . filemtime(__DIR__ . '/../../assets/css/technician.css') . '">';
 
-page_start('Booking Teknisi - Nexatech', $extraHead);
+page_start('Booking Technicians - Nexatech', $extraHead);
 ?>
 
 
@@ -174,12 +174,12 @@ page_start('Booking Teknisi - Nexatech', $extraHead);
                     </button>
                 </div>
 
-                <?php if ($teknisi_awal) { ?>
-                    <article class="featured-tech" id="featured-tech" data-tech-id="<?php echo $teknisi_awal_id; ?>">
+                <?php if ($initial_technician) { ?>
+                    <article class="featured-tech" id="featured-tech" data-tech-id="<?php echo $initial_technician_id; ?>">
                         <div class="featured-photo-wrap">
                             <img id="featured-tech-photo"
-                                 src="<?php echo htmlspecialchars($teknisi_awal['foto']); ?>"
-                                 alt="<?php echo htmlspecialchars($teknisi_awal['nama']); ?>"
+                                 src="<?php echo htmlspecialchars($initial_technician['foto']); ?>"
+                                 alt="<?php echo htmlspecialchars($initial_technician['name']); ?>"
                                  class="featured-photo">
                         </div>
 
@@ -188,11 +188,11 @@ page_start('Booking Teknisi - Nexatech', $extraHead);
                                 <span class="online-badge" id="featured-online" data-i18n-skip>
                                     <span class="online-dot"></span> Online
                                 </span>
-                                <span class="featured-caption">Teknisi pilihan</span>
+                                <span class="featured-caption">Technicians options</span>
                             </div>
 
-                            <h3 class="featured-name" id="featured-tech-name"><?php echo htmlspecialchars($teknisi_awal['nama']); ?></h3>
-                            <p class="featured-specialty" id="featured-tech-specialty"><?php echo htmlspecialchars($teknisi_awal['spesialis']); ?></p>
+                            <h3 class="featured-name" id="featured-tech-name"><?php echo htmlspecialchars($initial_technician['name']); ?></h3>
+                            <p class="featured-specialty" id="featured-tech-specialty"><?php echo htmlspecialchars($initial_technician['spesialis']); ?></p>
 
                             <div class="featured-badges">
                                 <span class="pill-verified">
@@ -201,34 +201,34 @@ page_start('Booking Teknisi - Nexatech', $extraHead);
                                 </span>
                                 <span class="pill-experience">
                                     <i data-lucide="badge-check" class="w-3.5 h-3.5"></i>
-                                    <span><span id="featured-tech-exp"><?php echo (int)$teknisi_awal['pengalaman']; ?></span>+ Years Experience</span>
+                                    <span><span id="featured-tech-exp"><?php echo (int)$initial_technician['experience']; ?></span>+ Years Experience</span>
                                 </span>
                             </div>
 
                             <div class="featured-rating">
                                 <i data-lucide="star" class="w-4 h-4 fill-amber-400 text-amber-400"></i>
-                                <strong id="featured-tech-rating"><?php echo number_format((float)$teknisi_awal['rating'], 1, ',', '.'); ?></strong>
-                                <span id="featured-tech-reviews" data-i18n-skip>(<?php echo (int)$teknisi_awal['ulasan']; ?> Reviews)</span>
+                                <strong id="featured-tech-rating"><?php echo number_format((float)$initial_technician['rating'], 1, ',', '.'); ?></strong>
+                                <span id="featured-tech-reviews" data-i18n-skip>(<?php echo (int)$initial_technician['reviews']; ?> Reviews)</span>
                             </div>
                         </div>
 
-                        <button type="button" id="next-tech" class="featured-arrow" title="Lihat teknisi berikutnya" aria-label="Lihat teknisi berikutnya">
+                        <button type="button" id="next-tech" class="featured-arrow" title="View technicians next" aria-label="View technicians next">
                             <i data-lucide="arrow-right" class="w-5 h-5"></i>
                         </button>
                     </article>
 
-                    <div id="tech-dots" class="tech-dots" aria-label="Pilih teknisi">
-                        <?php foreach ($teknisi_tampil as $index => $t) { ?>
+                    <div id="tech-dots" class="tech-dots" aria-label="Choose technicians">
+                        <?php foreach ($visible_technicians as $index => $t) { ?>
                             <button type="button"
                                     class="tech-dot <?php echo $index === 0 ? 'is-active' : ''; ?>"
                                     data-tech-id="<?php echo (int)$t['id']; ?>"
-                                    aria-label="Pilih <?php echo htmlspecialchars($t['nama']); ?>"></button>
+                                    aria-label="Choose <?php echo htmlspecialchars($t['name']); ?>"></button>
                         <?php } ?>
                     </div>
                 <?php } else { ?>
                     <div class="empty-state">
                         <i data-lucide="user-round-x" class="w-5 h-5"></i>
-                        <p>Belum ada teknisi yang terdaftar. Anda tetap bisa mengirim permintaan dan kami akan mencarikan teknisi untuk Anda.</p>
+                        <p>Not yet available technicians that terdaftar. You tetap bisa mengirim permintaan and we will mencarikan technicians for You.</p>
                     </div>
                 <?php } ?>
 
@@ -248,9 +248,9 @@ page_start('Booking Teknisi - Nexatech', $extraHead);
                             </label>
                             <div class="input-wrap">
                                 <i data-lucide="user-round" class="field-icon"></i>
-                                <input type="text" id="fullname" name="nama" class="field-input"
+                                <input type="text" id="fullname" name="name" class="field-input"
                                        placeholder="Fill the fullname" autocomplete="name"
-                                       value="<?php echo $nilai('nama'); ?>" required>
+                                       value="<?php echo $value('name'); ?>" required>
                             </div>
                         </div>
 
@@ -261,9 +261,9 @@ page_start('Booking Teknisi - Nexatech', $extraHead);
                             </label>
                             <div class="input-wrap">
                                 <i data-lucide="phone" class="field-icon"></i>
-                                <input type="tel" id="phone" name="telepon" class="field-input"
+                                <input type="tel" id="phone" name="phone" class="field-input"
                                        placeholder="+62 8789 6767 676" autocomplete="tel"
-                                       value="<?php echo $nilai('telepon'); ?>" required>
+                                       value="<?php echo $value('phone'); ?>" required>
                             </div>
                         </div>
 
@@ -275,12 +275,12 @@ page_start('Booking Teknisi - Nexatech', $extraHead);
                             <div class="input-wrap">
                                 <i data-lucide="wrench" class="field-icon"></i>
                                 <select id="service" name="service_id" class="field-input field-select" required>
-                                    <?php if (empty($layanan)) { ?>
-                                        <option value="">Belum ada layanan</option>
+                                    <?php if (empty($services)) { ?>
+                                        <option value="">Not yet available services</option>
                                     <?php } ?>
-                                    <?php foreach ($layanan as $s) { ?>
+                                    <?php foreach ($services as $s) { ?>
                                         <option value="<?php echo (int)$s['service_id']; ?>"
-                                            <?php echo $layanan_awal_id === (int)$s['service_id'] ? 'selected' : ''; ?>>
+                                            <?php echo $initial_service_id === (int)$s['service_id'] ? 'selected' : ''; ?>>
                                             <?php echo htmlspecialchars($s['service_name']); ?>
                                         </option>
                                     <?php } ?>
@@ -298,12 +298,12 @@ page_start('Booking Teknisi - Nexatech', $extraHead);
                                 <i data-lucide="user-round" class="field-icon"></i>
                                 <select id="technician" name="technician_id" class="field-input field-select" required>
                                     <?php if (empty($available_techs)) { ?>
-                                        <option value="0">Pilih otomatis</option>
+                                        <option value="0">Choose otomatis</option>
                                     <?php } ?>
                                     <?php foreach ($available_techs as $t) { ?>
                                         <option value="<?php echo (int)$t['id']; ?>"
-                                            <?php echo $teknisi_awal_id === (int)$t['id'] ? 'selected' : ''; ?>>
-                                            <?php echo htmlspecialchars($t['nama']); ?> - <?php echo htmlspecialchars($t['spesialis']); ?>
+                                            <?php echo $initial_technician_id === (int)$t['id'] ? 'selected' : ''; ?>>
+                                            <?php echo htmlspecialchars($t['name']); ?> - <?php echo htmlspecialchars($t['spesialis']); ?>
                                         </option>
                                     <?php } ?>
                                 </select>
@@ -318,9 +318,9 @@ page_start('Booking Teknisi - Nexatech', $extraHead);
                             </label>
                             <div class="input-wrap">
                                 <i data-lucide="calendar-days" class="field-icon"></i>
-                                <input type="date" id="visit-date" name="tanggal" class="field-input"
+                                <input type="date" id="visit-date" name="date" class="field-input"
                                        min="<?php echo date('Y-m-d'); ?>"
-                                       value="<?php echo $nilai('tanggal'); ?>" required>
+                                       value="<?php echo $value('date'); ?>" required>
                             </div>
                         </div>
 
@@ -331,8 +331,8 @@ page_start('Booking Teknisi - Nexatech', $extraHead);
                             </label>
                             <div class="input-wrap">
                                 <i data-lucide="clock-3" class="field-icon"></i>
-                                <input type="time" id="visit-time" name="jam" class="field-input"
-                                       value="<?php echo $nilai('jam'); ?>" required>
+                                <input type="time" id="visit-time" name="time" class="field-input"
+                                       value="<?php echo $value('time'); ?>" required>
                             </div>
                         </div>
 
@@ -343,8 +343,8 @@ page_start('Booking Teknisi - Nexatech', $extraHead);
                             </label>
                             <div class="input-wrap">
                                 <i data-lucide="map-pin" class="field-icon field-icon-textarea"></i>
-                                <textarea id="address" name="alamat" class="field-input field-textarea"
-                                          placeholder="Fill your address" rows="2" required><?php echo $nilai('alamat'); ?></textarea>
+                                <textarea id="address" name="address" class="field-input field-textarea"
+                                          placeholder="Fill your address" rows="2" required><?php echo $value('address'); ?></textarea>
                             </div>
                         </div>
 
@@ -355,8 +355,8 @@ page_start('Booking Teknisi - Nexatech', $extraHead);
                             </label>
                             <div class="input-wrap">
                                 <i data-lucide="message-square-text" class="field-icon field-icon-textarea"></i>
-                                <textarea id="notes" name="keluhan" class="field-input field-textarea"
-                                          placeholder="Fill your complain" rows="2"><?php echo $nilai('keluhan'); ?></textarea>
+                                <textarea id="notes" name="complaint" class="field-input field-textarea"
+                                          placeholder="Fill your complain" rows="2"><?php echo $value('complaint'); ?></textarea>
                             </div>
                         </div>
                     </div>
@@ -412,10 +412,10 @@ page_start('Booking Teknisi - Nexatech', $extraHead);
                     <span class="summary-icon"><i data-lucide="user-round" class="w-[19px] h-[19px]"></i></span>
                     <span class="summary-copy">
                         <span class="summary-title">Technician</span>
-                        <span class="summary-sub" id="summary-tech-name" data-i18n-skip><?php echo $teknisi_awal ? htmlspecialchars($teknisi_awal['nama']) : 'Pilih otomatis'; ?></span>
+                        <span class="summary-sub" id="summary-tech-name" data-i18n-skip><?php echo $initial_technician ? htmlspecialchars($initial_technician['name']) : 'Choose otomatis'; ?></span>
                     </span>
-                    <?php if ($teknisi_awal) { ?>
-                        <img id="summary-tech-photo" class="summary-avatar" src="<?php echo htmlspecialchars($teknisi_awal['foto']); ?>" alt="">
+                    <?php if ($initial_technician) { ?>
+                        <img id="summary-tech-photo" class="summary-avatar" src="<?php echo htmlspecialchars($initial_technician['foto']); ?>" alt="">
                     <?php } else { ?>
                         <img id="summary-tech-photo" class="summary-avatar" src="" alt="" hidden>
                     <?php } ?>
@@ -426,7 +426,7 @@ page_start('Booking Teknisi - Nexatech', $extraHead);
                     <span class="summary-icon"><i data-lucide="settings" class="w-[19px] h-[19px]"></i></span>
                     <span class="summary-copy">
                         <span class="summary-title">Services</span>
-                        <span class="summary-sub" id="summary-service-name" data-i18n-skip><?php echo $layanan_awal ? htmlspecialchars($layanan_awal['service_name']) : 'Belum dipilih'; ?></span>
+                        <span class="summary-sub" id="summary-service-name" data-i18n-skip><?php echo $initial_services ? htmlspecialchars($initial_services['service_name']) : 'Not yet selected'; ?></span>
                     </span>
                     <i data-lucide="chevron-right" class="summary-chevron"></i>
                 </button>
@@ -441,21 +441,21 @@ page_start('Booking Teknisi - Nexatech', $extraHead);
 
                 <div class="selected-tech-panel">
                     <img id="selected-tech-photo"
-                         src="<?php echo $teknisi_awal ? htmlspecialchars($teknisi_awal['foto']) : ''; ?>"
-                         alt="<?php echo $teknisi_awal ? htmlspecialchars($teknisi_awal['nama']) : ''; ?>"
+                         src="<?php echo $initial_technician ? htmlspecialchars($initial_technician['foto']) : ''; ?>"
+                         alt="<?php echo $initial_technician ? htmlspecialchars($initial_technician['name']) : ''; ?>"
                          class="selected-photo">
 
                     <div class="selected-info">
-                        <h3 id="selected-tech-name"><?php echo $teknisi_awal ? htmlspecialchars($teknisi_awal['nama']) : 'Belum dipilih'; ?></h3>
-                        <p id="selected-tech-specialty"><?php echo $teknisi_awal ? htmlspecialchars($teknisi_awal['spesialis']) : 'Pilih teknisi terlebih dahulu'; ?></p>
+                        <h3 id="selected-tech-name"><?php echo $initial_technician ? htmlspecialchars($initial_technician['name']) : 'Not yet selected'; ?></h3>
+                        <p id="selected-tech-specialty"><?php echo $initial_technician ? htmlspecialchars($initial_technician['spesialis']) : 'Choose technicians terlebih dahulu'; ?></p>
                         <div class="selected-rating">
                             <i data-lucide="star" class="w-4 h-4 fill-amber-400 text-amber-400"></i>
-                            <strong id="selected-tech-rating"><?php echo $teknisi_awal ? number_format((float)$teknisi_awal['rating'], 1, ',', '.') : '-'; ?></strong>
-                            <span id="selected-tech-reviews" data-i18n-skip><?php echo $teknisi_awal ? '(' . (int)$teknisi_awal['ulasan'] . ' Reviews)' : ''; ?></span>
+                            <strong id="selected-tech-rating"><?php echo $initial_technician ? number_format((float)$initial_technician['rating'], 1, ',', '.') : '-'; ?></strong>
+                            <span id="selected-tech-reviews" data-i18n-skip><?php echo $initial_technician ? '(' . (int)$initial_technician['reviews'] . ' Reviews)' : ''; ?></span>
                         </div>
                     </div>
 
-                    <button type="button" id="change-tech" class="selected-arrow" aria-label="Ganti teknisi">
+                    <button type="button" id="change-tech" class="selected-arrow" aria-label="Ganti technicians">
                         <i data-lucide="arrow-right" class="w-[18px] h-[18px]"></i>
                     </button>
                 </div>
@@ -467,7 +467,7 @@ page_start('Booking Teknisi - Nexatech', $extraHead);
                     </div>
                     <div class="selected-feature">
                         <span class="feature-icon"><i data-lucide="badge-check" class="w-4 h-4"></i></span>
-                        <span><span id="selected-tech-years"><?php echo $teknisi_awal ? (int)$teknisi_awal['pengalaman'] : '0'; ?></span>+ Years</span>
+                        <span><span id="selected-tech-years"><?php echo $initial_technician ? (int)$initial_technician['experience'] : '0'; ?></span>+ Years</span>
                     </div>
                     <div class="selected-feature">
                         <span class="feature-icon"><i data-lucide="users-round" class="w-4 h-4"></i></span>
@@ -521,8 +521,8 @@ page_start('Booking Teknisi - Nexatech', $extraHead);
         <div class="modal-head">
             <div>
                 <p class="modal-eyebrow">Available Technician</p>
-                <h2 id="modal-tech-title" class="modal-title">Pilih teknisi Anda</h2>
-                <p class="modal-subtitle">Semua teknisi terverifikasi dan siap membantu.</p>
+                <h2 id="modal-tech-title" class="modal-title">Choose technicians You</h2>
+                <p class="modal-subtitle">All technicians terverifikasi and siap membantu.</p>
             </div>
             <button type="button" class="modal-close" data-close-modal aria-label="Tutup">
                 <i data-lucide="x" class="w-[18px] h-[18px]"></i>
@@ -531,11 +531,11 @@ page_start('Booking Teknisi - Nexatech', $extraHead);
 
         <div class="modal-search">
             <i data-lucide="search" class="w-4 h-4"></i>
-            <input type="search" id="tech-search" placeholder="Cari nama atau keahlian teknisi...">
+            <input type="search" id="tech-search" placeholder="Search name atau keahlian technicians...">
         </div>
 
         <div id="tech-modal-list" class="modal-tech-list" data-i18n-skip></div>
-        <p id="tech-empty" class="modal-empty" hidden>Tidak ada teknisi yang cocok dengan pencarian.</p>
+        <p id="tech-empty" class="modal-empty" hidden>No available technicians that match with search.</p>
     </div>
 </div>
 
@@ -546,8 +546,8 @@ page_start('Booking Teknisi - Nexatech', $extraHead);
         <div class="modal-head">
             <div>
                 <p class="modal-eyebrow">Our Services</p>
-                <h2 id="modal-service-title" class="modal-title">Pilih jenis layanan</h2>
-                <p class="modal-subtitle">Harga akhir menyesuaikan kondisi perangkat.</p>
+                <h2 id="modal-service-title" class="modal-title">Choose service type</h2>
+                <p class="modal-subtitle">Price akhir menyesuaikan kondisi devices.</p>
             </div>
             <button type="button" class="modal-close" data-close-modal aria-label="Tutup">
                 <i data-lucide="x" class="w-[18px] h-[18px]"></i>
@@ -566,46 +566,46 @@ page_start('Booking Teknisi - Nexatech', $extraHead);
             <div>
                 <p class="modal-eyebrow">Booking Summary</p>
                 <h2 id="modal-summary-title" class="modal-title">Ringkasan permintaan</h2>
-                <p class="modal-subtitle">Periksa kembali detail sebelum mengirim permintaan.</p>
+                <p class="modal-subtitle">Periksa back details before mengirim permintaan.</p>
             </div>
             <button type="button" class="modal-close" data-close-modal aria-label="Tutup">
                 <i data-lucide="x" class="w-[18px] h-[18px]"></i>
             </button>
         </div>
 
-        <div class="summary-detail">
-            <div class="summary-detail-row">
-                <span>Nama lengkap</span>
+        <div class="summary-details">
+            <div class="summary-details-row">
+                <span>Name full</span>
                 <strong id="summary-name">-</strong>
             </div>
-            <div class="summary-detail-row">
-                <span>Nomor telepon</span>
+            <div class="summary-details-row">
+                <span>Nomor phone</span>
                 <strong id="summary-phone">-</strong>
             </div>
-            <div class="summary-detail-row">
-                <span>Layanan</span>
+            <div class="summary-details-row">
+                <span>Services</span>
                 <strong id="summary-service" data-i18n-skip>-</strong>
             </div>
-            <div class="summary-detail-row">
-                <span>Teknisi</span>
+            <div class="summary-details-row">
+                <span>Technicians</span>
                 <strong id="summary-technician" data-i18n-skip>-</strong>
             </div>
-            <div class="summary-detail-row">
-                <span>Jadwal</span>
+            <div class="summary-details-row">
+                <span>Schedule</span>
                 <strong id="summary-schedule">-</strong>
             </div>
-            <div class="summary-detail-row">
-                <span>Alamat</span>
+            <div class="summary-details-row">
+                <span>Address</span>
                 <strong id="summary-address">-</strong>
             </div>
-            <div class="summary-detail-row">
-                <span>Catatan</span>
+            <div class="summary-details-row">
+                <span>Notes</span>
                 <strong id="summary-notes">-</strong>
             </div>
         </div>
 
         <div class="modal-foot">
-            <button type="button" class="btn-ghost" data-close-modal>Kembali</button>
+            <button type="button" class="btn-ghost" data-close-modal>Back</button>
             <button type="button" id="summary-send" class="btn-primary">
                 <i data-lucide="send" class="w-4 h-4"></i> Kirim permintaan
             </button>
@@ -622,21 +622,21 @@ page_start('Booking Teknisi - Nexatech', $extraHead);
         </div>
         <p class="modal-eyebrow">Request Sent</p>
         <h2 id="success-title" class="success-title">Permintaan berhasil dikirim!</h2>
-        <p class="success-copy">Tim teknisi kami akan menghubungi Anda untuk konfirmasi jadwal.</p>
+        <p class="success-copy">Tim technicians we will menghubungi You for konfirmasi schedule.</p>
 
         <div class="success-code-box">
             <span>Nomor booking</span>
-            <strong id="success-code"><?php echo htmlspecialchars($sukses['kode'] ?? '-'); ?></strong>
+            <strong id="success-code"><?php echo htmlspecialchars($success['kode'] ?? '-'); ?></strong>
         </div>
 
-        <div class="success-detail">
-            <div><span>Teknisi</span><strong id="success-tech"><?php echo htmlspecialchars($sukses['teknisi'] ?? '-'); ?></strong></div>
-            <div><span>Layanan</span><strong id="success-service"><?php echo htmlspecialchars($sukses['layanan'] ?? '-'); ?></strong></div>
-            <div><span>Jadwal</span><strong id="success-schedule"><?php echo htmlspecialchars($sukses['jadwal'] ?? '-'); ?></strong></div>
+        <div class="success-details">
+            <div><span>Technicians</span><strong id="success-tech"><?php echo htmlspecialchars($success['technicians'] ?? '-'); ?></strong></div>
+            <div><span>Services</span><strong id="success-service"><?php echo htmlspecialchars($success['services'] ?? '-'); ?></strong></div>
+            <div><span>Schedule</span><strong id="success-schedule"><?php echo htmlspecialchars($success['schedule'] ?? '-'); ?></strong></div>
         </div>
 
         <div class="modal-foot justify-center">
-            <a href="/PWL-SAS/mainpage.php" class="btn-ghost">Kembali ke beranda</a>
+            <a href="/PWL-SAS/mainpage.php" class="btn-ghost">Back ke home</a>
             <button type="button" class="btn-primary" data-close-modal>Booking lagi</button>
         </div>
     </div>
@@ -645,7 +645,7 @@ page_start('Booking Teknisi - Nexatech', $extraHead);
 
 <div id="toast" class="toast" role="status" aria-live="polite">
     <span class="toast-icon"><i data-lucide="check" class="w-4 h-4"></i></span>
-    <span id="toast-message" data-i18n-skip>Teknisi dipilih.</span>
+    <span id="toast-message" data-i18n-skip>Technicians selected.</span>
 </div>
 
 <?php

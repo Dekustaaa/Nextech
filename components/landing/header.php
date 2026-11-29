@@ -11,12 +11,12 @@ $activeNav = $GLOBALS['activeNav'] ?? '';
 
 
 $login       = isset($_SESSION['user_id']);
-$nama_login  = trim($_SESSION['nama'] ?? '');
+$login_name  = trim($_SESSION['name'] ?? '');
 $email_login = trim($_SESSION['email'] ?? '');
-if ($nama_login === '') {
-    $nama_login = explode('@', $email_login)[0] ?? '';
+if ($login_name === '') {
+    $login_name = explode('@', $email_login)[0] ?? '';
 }
-$inisial_login = $nama_login !== '' ? strtoupper(substr($nama_login, 0, 2)) : 'TH';
+$inisial_login = $login_name !== '' ? strtoupper(substr($login_name, 0, 2)) : 'TH';
 
 
 $cart_count = 0;
@@ -25,8 +25,8 @@ if (!empty($_SESSION['cart']) && is_array($_SESSION['cart'])) {
         $cart_count += max(1, (int)$qty);
     }
 }
-if (!empty($_SESSION['layanan']) && is_array($_SESSION['layanan'])) {
-    $cart_count += count($_SESSION['layanan']);
+if (!empty($_SESSION['services']) && is_array($_SESSION['services'])) {
+    $cart_count += count($_SESSION['services']);
 }
 
 
@@ -40,7 +40,7 @@ $mobileActive = function ($key) use ($activeNav) {
 <header class="site-header">
     <div class="header-inner">
         
-        <a href="/PWL-SAS/mainpage.php" class="brand" aria-label="Nexatech - Beranda">
+        <a href="/PWL-SAS/mainpage.php" class="brand" aria-label="Nexatech - Home">
             <img src="/PWL-SAS/assets/img/logo.svg" alt="" class="brand-logo" width="34" height="31">
             <span class="brand-text">Nexatech<span>.</span></span>
         </a>
@@ -84,8 +84,8 @@ $mobileActive = function ($key) use ($activeNav) {
             
             <a href="/PWL-SAS/views/cart.php"
                class="icon-btn<?php echo $activeNav === 'cart' ? ' is-active' : ''; ?>"
-               title="Keranjang"
-               aria-label="Keranjang">
+               title="Cart"
+               aria-label="Cart">
                 <i data-lucide="shopping-cart" class="w-[19px] h-[19px]"></i>
                 <?php if ($cart_count > 0) { ?>
                     <span class="cart-count"><?php echo $cart_count > 99 ? '99+' : (int)$cart_count; ?></span>
@@ -104,24 +104,24 @@ $mobileActive = function ($key) use ($activeNav) {
                     <div class="notif-item">
                         <span class="notif-icon"><i data-lucide="check-circle-2" class="w-4 h-4"></i></span>
                         <div>
-                            <p class="notif-heading">Pesanan selesai</p>
-                            <p class="notif-copy">Teknisi menyelesaikan perbaikan laptop Anda.</p>
+                            <p class="notif-heading">Orders completed</p>
+                            <p class="notif-copy">Technicians menyelesaikan perbaikan laptop You.</p>
                             <p class="notif-time">10 menit lalu</p>
                         </div>
                     </div>
                     <div class="notif-item">
                         <span class="notif-icon"><i data-lucide="calendar-clock" class="w-4 h-4"></i></span>
                         <div>
-                            <p class="notif-heading">Jadwal kunjungan</p>
-                            <p class="notif-copy">Jangan lupa konfirmasi jadwal besok pagi.</p>
-                            <p class="notif-time">1 jam lalu</p>
+                            <p class="notif-heading">Schedule kunjungan</p>
+                            <p class="notif-copy">Jangan lupa konfirmasi schedule besok pagi.</p>
+                            <p class="notif-time">1 time lalu</p>
                         </div>
                     </div>
                     <div class="notif-item">
                         <span class="notif-icon"><i data-lucide="ticket-percent" class="w-4 h-4"></i></span>
                         <div>
-                            <p class="notif-heading">Promo teknisi</p>
-                            <p class="notif-copy">Diskon 15% untuk layanan instalasi.</p>
+                            <p class="notif-heading">Promo technicians</p>
+                            <p class="notif-copy">Diskon 15% for services instalasi.</p>
                             <p class="notif-time">Kemarin</p>
                         </div>
                     </div>
@@ -132,25 +132,25 @@ $mobileActive = function ($key) use ($activeNav) {
 
             
             <div class="relative">
-                <button type="button" id="profile-btn" class="profile-btn" aria-label="Menu akun" aria-expanded="false">
+                <button type="button" id="profile-btn" class="profile-btn" aria-label="Menu account" aria-expanded="false">
                     <span class="profile-fallback" style="display:grid"><?php echo htmlspecialchars($inisial_login); ?></span>
                     <i data-lucide="chevron-down" class="profile-chevron"></i>
                 </button>
 
                 <div id="profile-menu" class="dropdown-panel profile-panel" hidden>
                     <div class="px-4 pt-4 pb-3 border-b border-slate-100">
-                        <p class="text-sm font-bold text-slate-900"><?php echo htmlspecialchars($nama_login !== '' ? $nama_login : 'Guest'); ?></p>
-                        <p class="text-[11px] text-slate-500 mt-0.5"><?php echo htmlspecialchars($email_login !== '' ? $email_login : 'Belum masuk ke akun'); ?></p>
+                        <p class="text-sm font-bold text-slate-900"><?php echo htmlspecialchars($login_name !== '' ? $login_name : 'Guest'); ?></p>
+                        <p class="text-[11px] text-slate-500 mt-0.5"><?php echo htmlspecialchars($email_login !== '' ? $email_login : 'Not yet masuk ke account'); ?></p>
                     </div>
                     <div class="p-2">
                         <?php if ($login) { ?>
-                            <a href="/PWL-SAS/views/profile.php" class="dropdown-link"><i data-lucide="user-round" class="w-4 h-4"></i> Profil saya</a>
-                            <a href="/PWL-SAS/views/cart.php" class="dropdown-link"><i data-lucide="shopping-cart" class="w-4 h-4"></i> Keranjang</a>
-                            <a href="/PWL-SAS/pages/technician/" class="dropdown-link"><i data-lucide="calendar-days" class="w-4 h-4"></i> Booking teknisi</a>
-                            <a href="/PWL-SAS/actions/logout.php" class="dropdown-link dropdown-link-danger"><i data-lucide="log-out" class="w-4 h-4"></i> Keluar</a>
+                            <a href="/PWL-SAS/views/profile.php" class="dropdown-link"><i data-lucide="user-round" class="w-4 h-4"></i> Profile saya</a>
+                            <a href="/PWL-SAS/views/cart.php" class="dropdown-link"><i data-lucide="shopping-cart" class="w-4 h-4"></i> Cart</a>
+                            <a href="/PWL-SAS/pages/technician/" class="dropdown-link"><i data-lucide="calendar-days" class="w-4 h-4"></i> Booking technicians</a>
+                            <a href="/PWL-SAS/actions/logout.php" class="dropdown-link dropdown-link-danger"><i data-lucide="log-out" class="w-4 h-4"></i> Sign out</a>
                         <?php } else { ?>
-                            <a href="/PWL-SAS/views/auth/login.php" class="dropdown-link"><i data-lucide="log-in" class="w-4 h-4"></i> Masuk</a>
-                            <a href="/PWL-SAS/views/auth/register.php" class="dropdown-link"><i data-lucide="user-plus" class="w-4 h-4"></i> Daftar</a>
+                            <a href="/PWL-SAS/views/auth/login.php" class="dropdown-link"><i data-lucide="log-in" class="w-4 h-4"></i> Sign in</a>
+                            <a href="/PWL-SAS/views/auth/register.php" class="dropdown-link"><i data-lucide="user-plus" class="w-4 h-4"></i> Register</a>
                         <?php } ?>
                     </div>
                 </div>
@@ -165,13 +165,13 @@ $mobileActive = function ($key) use ($activeNav) {
         <a href="/PWL-SAS/views/recommendations.php" class="mobile-link<?php echo $mobileActive('nexsearch'); ?>"><i data-lucide="search" class="w-4 h-4"></i> Nexsearch</a>
         <a href="/PWL-SAS/pages/technician/" class="mobile-link<?php echo $mobileActive('booking'); ?>"><i data-lucide="calendar-days" class="w-4 h-4"></i> Booking</a>
         <div class="my-2 h-px bg-slate-100"></div>
-        <a href="/PWL-SAS/views/cart.php" class="mobile-link<?php echo $mobileActive('cart'); ?>"><i data-lucide="shopping-cart" class="w-4 h-4"></i> Keranjang<?php echo $cart_count > 0 ? ' (' . (int)$cart_count . ')' : ''; ?></a>
+        <a href="/PWL-SAS/views/cart.php" class="mobile-link<?php echo $mobileActive('cart'); ?>"><i data-lucide="shopping-cart" class="w-4 h-4"></i> Cart<?php echo $cart_count > 0 ? ' (' . (int)$cart_count . ')' : ''; ?></a>
         <?php if ($login) { ?>
-            <a href="/PWL-SAS/views/profile.php" class="mobile-link<?php echo $mobileActive('profile'); ?>"><i data-lucide="user-round" class="w-4 h-4"></i> Profil saya</a>
-            <a href="/PWL-SAS/actions/logout.php" class="mobile-link text-red-500"><i data-lucide="log-out" class="w-4 h-4"></i> Keluar</a>
+            <a href="/PWL-SAS/views/profile.php" class="mobile-link<?php echo $mobileActive('profile'); ?>"><i data-lucide="user-round" class="w-4 h-4"></i> Profile saya</a>
+            <a href="/PWL-SAS/actions/logout.php" class="mobile-link text-red-500"><i data-lucide="log-out" class="w-4 h-4"></i> Sign out</a>
         <?php } else { ?>
-            <a href="/PWL-SAS/views/auth/login.php" class="mobile-link"><i data-lucide="log-in" class="w-4 h-4"></i> Masuk</a>
-            <a href="/PWL-SAS/views/auth/register.php" class="mobile-link"><i data-lucide="user-plus" class="w-4 h-4"></i> Daftar</a>
+            <a href="/PWL-SAS/views/auth/login.php" class="mobile-link"><i data-lucide="log-in" class="w-4 h-4"></i> Sign in</a>
+            <a href="/PWL-SAS/views/auth/register.php" class="mobile-link"><i data-lucide="user-plus" class="w-4 h-4"></i> Register</a>
         <?php } ?>
 
         

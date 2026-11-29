@@ -1,26 +1,18 @@
 <?php
-/**
- * Halaman detail produk.
- *
- * Membaca ?id= lalu mengambil satu produk beserta nama kategori dan brand
- * memakai prepared statement. Halaman menampilkan foto, harga, badge, ringkasan
- * rating, form rating/ulasan (khusus pengguna login), dan daftar ulasan. ID yang
- * tidak valid atau produk yang tidak ditemukan akan diarahkan ke mainpage.php.
- * Form rating mengirim data ke actions/save_rating.php.
- */
+
 session_start();
 require_once __DIR__ . "/../../config/database.php";
 require_once __DIR__ . "/../../repositories/ratings.php";
 require_once __DIR__ . "/../../components/landing/layout.php";
 
 $id = (int)($_GET["id"] ?? 0);
-// ID tidak valid tidak bisa diproses, jadi pengguna dikembalikan ke beranda.
+
 if ($id <= 0) {
     header("Location: /PWL-SAS/mainpage.php");
     exit;
 }
 
-// Prepared statement dipakai karena $id berasal dari URL; placeholder ? mencegah SQL injection.
+
 $stmt = mysqli_prepare($conn, "SELECT products.*, categories.category_name, categories.image,
                                       brands.brand_name, brands.brand_slug
                                FROM products
@@ -33,13 +25,13 @@ $result = mysqli_stmt_get_result($stmt);
 $row = mysqli_fetch_assoc($result);
 mysqli_stmt_close($stmt);
 
-// Produk tidak ditemukan (mis. ID sudah dihapus) juga dialihkan ke beranda.
+
 if (!$row) {
     header("Location: /PWL-SAS/mainpage.php");
     exit;
 }
 
-// Data rating: ringkasan agregat, seluruh ulasan, dan rating milik user yang sedang login (jika ada).
+
 $ringkasan = get_rating_summary($conn, $id);
 $ulasan = get_product_reviews($conn, $id);
 $rating_saya = null;
@@ -47,11 +39,11 @@ if (isset($_SESSION["user_id"])) {
     $rating_saya = get_user_rating($conn, $id, $_SESSION["user_id"]);
 }
 
-// Nilai default 0 dipakai bila produk belum punya rating sama sekali.
+
 $rata = $ringkasan["rata_rata"] ? round((float)$ringkasan["rata_rata"], 1) : 0;
 $jumlah_rating = (int)$ringkasan["jumlah"];
 
-// Flash message hasil simpan rating dari actions/save_rating.php, ditampilkan sekali.
+
 $pesan = $_SESSION["rating_pesan"] ?? "";
 $status = $_SESSION["rating_status"] ?? "ok";
 unset($_SESSION["rating_pesan"]);
@@ -64,13 +56,13 @@ page_start("Detail Produk - " . $row["product_name"]);
 <div class="page-wrap page-wrap-narrow">
 
     <nav class="mb-3 flex flex-wrap items-center gap-1.5 text-[10.5px] text-slate-500" aria-label="Breadcrumb">
-        <!-- Breadcrumb: beranda > daftar produk > kategori (opsional) > nama produk. -->
+        
         <a href="/PWL-SAS/mainpage.php" class="font-semibold text-slate-500 hover:text-brand-600">Homepage</a>
         <i data-lucide="chevron-right" class="w-3 h-3"></i>
         <a href="/PWL-SAS/pages/categories/index.php" class="font-semibold text-slate-500 hover:text-brand-600">Produk</a>
         <i data-lucide="chevron-right" class="w-3 h-3"></i>
         <?php if (!empty($row["category_name"])) { ?>
-            <!-- Kategori hanya muncul di breadcrumb jika produk memang punya kategori. -->
+            
             <a href="/PWL-SAS/pages/categories/index.php?kategori=<?php echo (int)$row["category_id"]; ?>" class="font-semibold text-slate-500 hover:text-brand-600">
                 <?php echo htmlspecialchars($row["category_name"]); ?>
             </a>
@@ -90,7 +82,7 @@ page_start("Detail Produk - " . $row["product_name"]);
                     Kembali
                 </a>
                 <?php if (!empty($row["brand_name"])) { ?>
-                    <!-- Badge brand hanya dirender bila join brands menghasilkan nama. -->
+                    
                     <span class="th-badge th-badge-blue">
                         <i data-lucide="award" class="w-3 h-3"></i>
                         <?php echo htmlspecialchars($row["brand_name"]); ?>
@@ -105,7 +97,7 @@ page_start("Detail Produk - " . $row["product_name"]);
         <span class="page-hero-icon" aria-hidden="true"><i data-lucide="package"></i></span>
     </section>
 
-    <!-- ================= PRODUK ================= -->
+    
     <section class="th-card p-4 sm:p-5">
         <div class="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
             <div class="relative lg:col-span-6">
@@ -129,7 +121,7 @@ page_start("Detail Produk - " . $row["product_name"]);
 
             <div class="lg:col-span-6">
                 <?php if (!empty($row["badge"])) { ?>
-                    <!-- Badge promosi/label dari kolom badge produk, mis. "Terlaris". -->
+                    
                     <span class="th-badge th-badge-blue mb-3">
                         <i data-lucide="sparkles" class="w-3 h-3"></i>
                         <?php echo htmlspecialchars($row["badge"]); ?>
@@ -142,7 +134,7 @@ page_start("Detail Produk - " . $row["product_name"]);
 
                 <div class="mt-2 flex flex-wrap items-center gap-2">
                     <div class="flex items-center gap-0.5">
-                        <?php // Render 5 bintang; yang nilainya <= rata-rata diberi warna kuning. ?>
+                        <?php ?>
                         <?php for ($i = 1; $i <= 5; $i++) { ?>
                             <i data-lucide="star" class="w-4 h-4 <?php echo $i <= round($rata) ? "text-amber-400 fill-amber-400" : "text-slate-300"; ?>"></i>
                         <?php } ?>
@@ -170,7 +162,7 @@ page_start("Detail Produk - " . $row["product_name"]);
                 </div>
 
                 <div class="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2">
-                    <!-- Aksi beli memakai link GET ke actions/cart.php, bukan form, agar bisa dipakai dari kartu produk. -->
+                    
                     <a href="/PWL-SAS/actions/cart.php?aksi=tambah&jenis=produk&id=<?php echo (int)$row["product_id"]; ?>"
                        class="th-btn th-btn-primary th-btn-full">
                         <i data-lucide="shopping-cart" class="w-4 h-4"></i>
@@ -211,7 +203,7 @@ page_start("Detail Produk - " . $row["product_name"]);
         </div>
     </section>
 
-    <!-- ================= ULASAN ================= -->
+    
     <section id="ulasan" class="mt-5 scroll-mt-24">
         <div class="grid grid-cols-1 gap-5 lg:grid-cols-12 lg:items-start">
             <div class="lg:col-span-4 th-card th-card-pad">
@@ -237,7 +229,7 @@ page_start("Detail Produk - " . $row["product_name"]);
                 </div>
 
                 <?php if ($pesan != "") { ?>
-                    <!-- Warna alert mengikuti $status dari action: ok = sukses, selain itu error. -->
+                    
                     <div class="th-alert <?php echo $status == "ok" ? "th-alert-success" : "th-alert-danger"; ?> mt-3" role="status">
                         <i data-lucide="<?php echo $status == "ok" ? "check-circle-2" : "alert-circle"; ?>" class="w-4 h-4 shrink-0"></i>
                         <span><?php echo htmlspecialchars($pesan); ?></span>
@@ -245,13 +237,13 @@ page_start("Detail Produk - " . $row["product_name"]);
                 <?php } ?>
 
                 <?php if (isset($_SESSION["user_id"])) { ?>
-                    <!-- Rating hanya untuk user login; product_id dikirim hidden, rating & ulasan diisi user. -->
+                    
                     <form action="/PWL-SAS/actions/save_rating.php" method="POST" class="mt-4 space-y-3.5 rounded-2xl border border-slate-200 p-4">
                         <input type="hidden" name="product_id" value="<?php echo $id; ?>">
                         <div>
                             <p class="mb-2 text-[11px] font-semibold text-slate-700"><?php echo $rating_saya ? "Ubah rating kamu" : "Beri rating"; ?></p>
                             <div class="flex items-center gap-1">
-                                <?php // Radio bintang tersembunyi (peer) membuat bintang bisa diklik; nilai lama otomatis checked. ?>
+                                <?php ?>
                                 <?php for ($i = 1; $i <= 5; $i++) { ?>
                                     <label class="cursor-pointer">
                                         <input type="radio" name="rating" value="<?php echo $i; ?>" class="peer sr-only" required
@@ -272,7 +264,7 @@ page_start("Detail Produk - " . $row["product_name"]);
                         </button>
                     </form>
                 <?php } else { ?>
-                    <!-- Tamu diarahkan login/daftar dulu sebelum bisa mengirim rating. -->
+                    
                     <div class="mt-4 rounded-2xl border border-slate-200 p-4 text-center">
                         <span class="mx-auto flex h-9 w-9 items-center justify-center rounded-full bg-brand-50 text-brand-600">
                             <i data-lucide="log-in" class="w-4 h-4"></i>
@@ -297,7 +289,7 @@ page_start("Detail Produk - " . $row["product_name"]);
                 </div>
 
                 <?php if (count($ulasan) == 0) { ?>
-                    <!-- Empty state bila belum ada pembeli yang mengirim ulasan. -->
+                    
                     <div class="empty-state">
                         <span class="empty-state-icon"><i data-lucide="message-square" class="w-5 h-5"></i></span>
                         <h3 class="empty-state-title">Belum ada ulasan</h3>
@@ -307,7 +299,7 @@ page_start("Detail Produk - " . $row["product_name"]);
 
                 <div class="space-y-3">
                     <?php foreach ($ulasan as $u) { ?>
-                        <!-- Satu ulasan: avatar inisial, nama, tanggal, bintang, dan isi review (opsional). -->
+                        
                         <article class="flex gap-3 rounded-2xl border border-slate-100 p-3.5">
                             <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-slate-900 text-[11px] font-bold text-white">
                                 <?php echo htmlspecialchars(strtoupper(substr($u["full_name"] ?: "Pengguna", 0, 1))); ?>

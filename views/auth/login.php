@@ -1,21 +1,13 @@
 <?php
-/**
- * Halaman login pengguna biasa.
- *
- * Menampilkan form masuk memakai layout landing (components/landing/layout.php).
- * Data yang dimuat hanya flash message "auth_pesan" dari session, yang diisi
- * oleh actions/login.php ketika kredensial salah. Form mengirim email, password,
- * dan penanda asal=user; actions/login.php yang memvalidasi lalu mengarahkan
- * pengguna ke halaman tujuan.
- */
+
 session_start();
 require_once __DIR__ . "/../../components/landing/layout.php";
 
-// Flash message auth dibaca sekali, lalu dihapus agar tidak muncul lagi saat refresh.
+
 $pesan = $_SESSION["auth_pesan"] ?? "";
 unset($_SESSION["auth_pesan"]);
 
-// Halaman auth tidak menyorot menu navigasi tertentu di layout landing.
+
 $activeNav = '';
 page_start("Masuk - Nexatech");
 ?>
@@ -64,7 +56,7 @@ page_start("Masuk - Nexatech");
                 <h2 class="auth-title">Selamat datang kembali</h2>
                 <p class="auth-subtitle">Masuk untuk melanjutkan belanja dan mengelola pesanan Anda.</p>
 
-                <?php // Pesan error dari actions/login.php di-escape agar aman ditampilkan sebagai HTML. ?>
+                <?php ?>
                 <?php if ($pesan != "") { ?>
                     <div class="th-alert th-alert-danger mb-4" role="alert">
                         <i data-lucide="alert-circle" class="w-4 h-4 shrink-0"></i>
@@ -72,7 +64,7 @@ page_start("Masuk - Nexatech");
                     </div>
                 <?php } ?>
 
-                <!-- Form login user: asal=user membedakan redirect tujuan dari alur login admin. -->
+                
                 <form action="/PWL-SAS/actions/login.php" method="POST" class="space-y-3.5">
                     <input type="hidden" name="asal" value="user">
 

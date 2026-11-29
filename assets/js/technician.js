@@ -1,25 +1,12 @@
-/* ==================================================================
-   Nexatech - Booking Teknisi
-   Halaman: pages/technician/index.php
-   --------------------------------------------------------------
-   Kenapa file ini dipisah?
-   - Halaman booking punya interaksi kompleks: memilih teknisi, mengganti
-     layanan, menghitung ringkasan, membuka modal, dan menampilkan toast.
-   - Interaksi header (dropdown notifikasi/profil/menu mobile) tidak ada di
-     sini karena header sudah memakai komponen bersama + theme.js.
-   - Data awal dikirim PHP lewat window.TECHHUB_BOOKING, bukan hardcode di JS,
-     sehingga daftar teknisi/layanan selalu sesuai database.
- * ================================================================== */
+
 
 (function () {
     "use strict";
 
-    // Data awal dari PHP: teknisi, layanan, pilihan awal, dan status sukses.
     const raw = window.TECHHUB_BOOKING || {};
     const technicians = Array.isArray(raw.technicians) ? raw.technicians.map(normalizeTech) : [];
     const services = Array.isArray(raw.services) ? raw.services.map(normalizeService) : [];
 
-    // Helper singkat agar teks yang dibuat JavaScript ikut kamus i18n.
     function tr(key, variables, fallback) {
         if (window.techI18n && typeof window.techI18n.t === "function") {
             return window.techI18n.t(key, variables || {});
@@ -82,9 +69,7 @@
         toastIcon: $(".toast-icon"),
     };
 
-    /* ------------------------------------------------------------------
-       HELPERS
-     * ------------------------------------------------------------------ */
+    
     function normalizeTech(item) {
         return {
             id: Number(item.id) || 0,
@@ -163,9 +148,7 @@
         }
     }
 
-    /* ------------------------------------------------------------------
-       TOAST
-     * ------------------------------------------------------------------ */
+    
     function showToast(message, type) {
         if (!el.toast) return;
 
@@ -190,9 +173,7 @@
         }, 2800);
     }
 
-    /* ------------------------------------------------------------------
-       PILIH TEKNISI
-     * ------------------------------------------------------------------ */
+    
     function selectTechnician(id, options) {
         const opts = options || {};
         const tech = findTech(id);
@@ -277,9 +258,7 @@
         selectTechnician(list[nextIndex].id);
     }
 
-    /* ------------------------------------------------------------------
-       LAYANAN
-     * ------------------------------------------------------------------ */
+    
     function updateServiceUI() {
         const service = findService(state.selectedServiceId);
         if (el.summaryServiceName) {
@@ -331,9 +310,7 @@
         `).join("");
     }
 
-    /* ------------------------------------------------------------------
-       TECHNICIAN MODAL
-     * ------------------------------------------------------------------ */
+    
     function renderTechModal(query) {
         if (!el.techModalList) return;
 
@@ -375,9 +352,7 @@
         createIcons();
     }
 
-    /* ------------------------------------------------------------------
-       RINGKASAN
-     * ------------------------------------------------------------------ */
+    
     function refreshSummary() {
         const tech = findTech(state.selectedTechId);
         const service = findService(state.selectedServiceId);
@@ -398,9 +373,7 @@
         if (el.summaryNotes) el.summaryNotes.textContent = (el.notes && el.notes.value.trim()) || "-";
     }
 
-    /* ------------------------------------------------------------------
-       MODAL
-     * ------------------------------------------------------------------ */
+    
     function openModal(modal) {
         if (!modal) return;
 
@@ -453,9 +426,7 @@
         openModal($("#modal-summary"));
     }
 
-    /* ------------------------------------------------------------------
-       VALIDASI & SUBMIT
-     * ------------------------------------------------------------------ */
+    
     function validateForm() {
         const requiredFields = [
             { field: el.fullname, key: "full_name" },
@@ -505,14 +476,9 @@
         if (label) label.textContent = tr("sending");
     }
 
-    /* ------------------------------------------------------------------
-       INIT
-       Catatan: dropdown notifikasi, dropdown profil, dan menu mobile
-       sudah ditangani assets/js/theme.js karena header kini komponen bersama.
-       File ini hanya mengurus interaksi khusus halaman booking.
-     * ------------------------------------------------------------------ */
+    
     function init() {
-        /* Teknisi awal */
+        
         if (state.selectedTechId && findTech(state.selectedTechId)) {
             selectTechnician(state.selectedTechId, { silent: true });
         } else {
@@ -520,7 +486,7 @@
             if (first) selectTechnician(first.id, { silent: true });
         }
 
-        /* Layanan awal */
+        
         if (state.selectedServiceId && findService(state.selectedServiceId)) {
             selectService(state.selectedServiceId, { silent: true });
         } else if (services[0]) {
@@ -529,7 +495,7 @@
             refreshSummary();
         }
 
-        /* Pilih teknisi lewat dropdown */
+        
         if (el.techSelect) {
             el.techSelect.addEventListener("change", () => {
                 const id = Number(el.techSelect.value);
@@ -537,7 +503,7 @@
             });
         }
 
-        /* Pilih layanan lewat dropdown */
+        
         if (el.serviceSelect) {
             el.serviceSelect.addEventListener("change", () => {
                 const id = Number(el.serviceSelect.value);
@@ -545,7 +511,7 @@
             });
         }
 
-        /* Tombol ganti teknisi */
+        
         const nextTech = $("#next-tech");
         if (nextTech) nextTech.addEventListener("click", cycleTechnician);
 
@@ -555,7 +521,7 @@
         const changeTech = $("#change-tech");
         if (changeTech) changeTech.addEventListener("click", openTechnicianModal);
 
-        /* Dots teknisi */
+        
         if (el.dots) {
             el.dots.addEventListener("click", (event) => {
                 const dot = event.target.closest("[data-tech-id]");
@@ -564,7 +530,7 @@
             });
         }
 
-        /* Baris ringkasan */
+        
         $$("[data-open-modal]").forEach((row) => {
             row.addEventListener("click", () => {
                 const target = row.dataset.openModal;
@@ -574,7 +540,7 @@
             });
         });
 
-        /* Modal teknisi */
+        
         if (el.techModalList) {
             el.techModalList.addEventListener("click", (event) => {
                 const item = event.target.closest(".modal-tech-item");
@@ -592,7 +558,7 @@
             });
         }
 
-        /* Modal layanan */
+        
         if (el.serviceModalList) {
             el.serviceModalList.addEventListener("click", (event) => {
                 const item = event.target.closest(".modal-service-item");
@@ -602,7 +568,7 @@
             });
         }
 
-        /* Tutup modal */
+        
         $$("[data-close-modal]").forEach((trigger) => {
             trigger.addEventListener("click", () => {
                 closeModal(trigger.closest(".modal"));
@@ -615,7 +581,7 @@
             });
         });
 
-        /* Kirim dari ringkasan */
+        
         const summarySend = $("#summary-send");
         if (summarySend) {
             summarySend.addEventListener("click", () => {
@@ -627,7 +593,7 @@
             });
         }
 
-        /* Form */
+        
         if (el.form) {
             el.form.addEventListener("input", refreshSummary);
             el.form.addEventListener("change", refreshSummary);
@@ -640,12 +606,7 @@
             });
         }
 
-        /*
-         * Keyboard:
-         * - Escape menutup modal booking yang sedang terbuka.
-         * - Tab ditahan di dalam modal (focus trap) agar aksesibilitas tetap baik.
-         * Header/dropdown tidak ditangani di sini karena sudah ada theme.js.
-         */
+        
         document.addEventListener("keydown", (event) => {
             if (event.key === "Escape") {
                 closeTopModal();
@@ -675,11 +636,7 @@
             }
         });
 
-        /*
-         * Teks yang dirender ulang oleh JavaScript (mis. jumlah ulasan, status
-         * online, dan isi modal) ditandai data-i18n-skip di markup. Saat bahasa
-         * diganti, render ulang bagian tersebut supaya ikut bahasa terbaru.
-         */
+        
         document.addEventListener("techhub:languagechange", () => {
             renderTechModal(el.techSearch ? el.techSearch.value : "");
             renderServiceModal();
@@ -690,7 +647,7 @@
             refreshSummary();
         });
 
-        /* Success modal */
+        
         if (raw.success && typeof raw.success === "object") {
             window.setTimeout(() => {
                 openModal($("#modal-success"));

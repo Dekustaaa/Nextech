@@ -1,21 +1,15 @@
 <?php
-/**
- * Halaman daftar pelanggan (admin).
- *
- * Mengambil pengguna ber-role user melalui get_customers(): nama, alamat,
- * email, telepon, dan jumlah pesanan. Tabel menyediakan tombol "Lihat" menuju
- * customer_detail.php?id=... untuk melihat profil dan riwayat belanja.
- */
+
 session_start();
 require_once __DIR__ . "/../../config/database.php";
 require_once __DIR__ . "/../../repositories/customers.php";
 require_once __DIR__ . "/../../repositories/auth.php";
 require_once __DIR__ . "/../../components/admin/layout_admin.php";
 
-// Daftar pelanggan hanya untuk admin.
+
 require_admin();
 
-// Query pelanggan (role user) beserta jumlah pesanannya.
+
 $pelanggan = get_customers($conn);
 
 admin_start("Pelanggan", "Lihat profil dan aktivitas belanja tiap pelanggan.", "customers.php");
@@ -34,11 +28,11 @@ admin_start("Pelanggan", "Lihat profil dan aktivitas belanja tiap pelanggan.", "
             </thead>
             <tbody>
                 <?php if (count($pelanggan) == 0) { ?>
-                    <!-- Empty state bila belum ada pengguna ber-role user. -->
+                    
                     <tr><td colspan="4" class="py-8 text-center text-slate-400">Belum ada pelanggan.</td></tr>
                 <?php } ?>
                 <?php foreach ($pelanggan as $p) { ?>
-                    <!-- Satu baris pelanggan: avatar inisial, alamat, kontak, jumlah pesanan, dan tombol detail. -->
+                    
                     <tr class="border-b border-slate-50 last:border-0">
                         <td class="py-4">
                             <div class="flex items-center gap-3">
@@ -59,7 +53,7 @@ admin_start("Pelanggan", "Lihat profil dan aktivitas belanja tiap pelanggan.", "
                             <span class="bg-brand-50 text-brand-600 text-[11px] font-bold px-3 py-1 rounded-full"><?php echo $p["jml_pesanan"]; ?>x</span>
                         </td>
                         <td class="py-4">
-                            <!-- Detail membuka halaman riwayat pesanan pelanggan ini. -->
+                            
                             <a href="customer_detail.php?id=<?php echo $p["user_id"]; ?>" class="bg-brand-600 text-white text-[11px] font-semibold px-3 py-1.5 rounded-lg">Lihat</a>
                         </td>
                     </tr>

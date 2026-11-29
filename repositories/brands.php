@@ -1,11 +1,5 @@
 <?php
-/**
- * Query kategori dan brand.
- *
- * Menyediakan daftar brand, brand per kategori, pencarian brand berdasarkan
- * slug, serta pengelompokan kategori beserta brand-nya untuk halaman katalog.
- * Relasi banyak-ke-banyak disimpan di tabel pivot category_brands.
- */
+
 
 function get_brands($conn) {
     $query = mysqli_query($conn, "SELECT * FROM brands ORDER BY brand_name ASC");
@@ -18,7 +12,7 @@ function get_brands($conn) {
 
 function get_brands_by_category($conn, $category_id) {
     $category_id = (int)$category_id;
-    // JOIN ke pivot category_brands karena satu brand bisa dimiliki beberapa kategori.
+    
     $sql = "SELECT b.*
             FROM brands b
             INNER JOIN category_brands cb ON b.brand_id = cb.brand_id
@@ -37,7 +31,7 @@ function get_brand_by_slug($conn, $slug) {
     if ($slug === "") {
         return null;
     }
-    // Slug dipakai di URL filter; prepared statement mencegah input URL masuk mentah ke SQL.
+    
     $stmt = mysqli_prepare($conn, "SELECT * FROM brands WHERE brand_slug = ? LIMIT 1");
     mysqli_stmt_bind_param($stmt, "s", $slug);
     mysqli_stmt_execute($stmt);
@@ -47,10 +41,7 @@ function get_brand_by_slug($conn, $slug) {
     return $row;
 }
 
-/**
- * Mengambil semua kategori beserta brand-nya.
- * Hasil: [ ['category_id' => 1, ..., 'brands' => [ ['brand_id'=>...], ... ]], ... ]
- */
+
 function get_categories_with_brands($conn) {
     $sql = "SELECT c.*, b.brand_id, b.brand_name, b.brand_slug
             FROM categories c
@@ -60,8 +51,8 @@ function get_categories_with_brands($conn) {
     $query = mysqli_query($conn, $sql);
     $data = [];
 
-    // Hasil JOIN berisi satu baris per brand; baris pertama sebuah kategori membuat entri kategori,
-    // baris berikutnya menambahkan brand ke array "brands" milik kategori tersebut.
+    
+    
     while ($row = mysqli_fetch_assoc($query)) {
         $id = (int)$row['category_id'];
         if (!isset($data[$id])) {
@@ -85,11 +76,9 @@ function get_categories_with_brands($conn) {
     return array_values($data);
 }
 
-/**
- * Mengambil kategori yang memiliki brand tertentu.
- */
+
 function get_categories_by_brand($conn, $slug) {
-    // Cari brand lebih dulu untuk mendapatkan brand_id, lalu ambil kategori yang terhubung di pivot.
+    
     $brand = get_brand_by_slug($conn, $slug);
     if (!$brand) {
         return [];

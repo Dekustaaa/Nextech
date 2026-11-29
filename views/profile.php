@@ -1,30 +1,22 @@
 <?php
-/**
- * Halaman profil pengguna.
- *
- * Memuat data akun berdasarkan user_id di session lewat get_user_by_id(),
- * lalu menampilkannya pada kartu akun dan form edit. Form mengirim perubahan
- * nama, email, telepon, dan password opsional ke actions/save_profile.php;
- * flash message "user_pesan" dipakai untuk konfirmasi setelah penyimpanan.
- * Wajib login, dan akun yang sudah tidak ada akan diarahkan ke logout.
- */
+
 session_start();
 require_once __DIR__ . "/../config/database.php";
 require_once __DIR__ . "/../repositories/auth.php";
 require_once __DIR__ . "/../components/landing/layout.php";
 
-// Profil hanya untuk pengguna login; require_login() mengarahkan ke form login bila perlu.
+
 require_login();
 
-// Ambil data terbaru dari DB supaya form menampilkan nilai yang tersimpan, bukan hanya session.
+
 $user = get_user_by_id($conn, $_SESSION["user_id"]);
-// Akun hilang/terhapus: paksa logout agar session lama tidak terus dipakai.
+
 if (!$user) {
     header("Location: /PWL-SAS/actions/logout.php");
     exit;
 }
 
-// Flash message dari actions/save_profile.php; dibaca sekali lalu dihapus.
+
 $pesan = $_SESSION["user_pesan"] ?? "";
 unset($_SESSION["user_pesan"]);
 
@@ -42,7 +34,7 @@ page_start("Profil Saya - Nexatech");
         <span class="page-hero-icon" aria-hidden="true"><i data-lucide="user-round"></i></span>
     </section>
 
-    <?php // Konfirmasi sukses setelah data profil disimpan. ?>
+    <?php ?>
     <?php if ($pesan != "") { ?>
         <div class="th-alert th-alert-success mb-4" role="status">
             <i data-lucide="check-circle-2" class="w-4 h-4 shrink-0"></i>
@@ -52,10 +44,10 @@ page_start("Profil Saya - Nexatech");
 
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
 
-        <!-- ================= KARTU AKUN ================= -->
+        
         <aside class="lg:col-span-4 th-card th-card-pad">
             <div class="flex flex-col items-center text-center">
-                <!-- Inisial dua huruf dari nama pengguna sebagai avatar sederhana. -->
+                
                 <span class="flex h-20 w-20 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-600 to-brand-800 text-2xl font-extrabold text-white shadow-lg shadow-brand-600/20">
                     <?php echo htmlspecialchars(strtoupper(substr($user["full_name"], 0, 2))); ?>
                 </span>
@@ -113,7 +105,7 @@ page_start("Profil Saya - Nexatech");
             </div>
         </aside>
 
-        <!-- ================= FORM PROFIL ================= -->
+        
         <section class="lg:col-span-8 th-card th-card-pad">
             <div class="th-card-head">
                 <div>
@@ -124,7 +116,7 @@ page_start("Profil Saya - Nexatech");
             </div>
 
             <form action="/PWL-SAS/actions/save_profile.php" method="POST" class="th-form-grid">
-                <!-- Nilai awal tiap input diambil dari $user agar pengguna hanya mengubah yang perlu. -->
+                
                 <div class="th-field-full">
                     <label for="nama" class="th-label"><i data-lucide="user-round"></i> Nama lengkap</label>
                     <input type="text" id="nama" name="nama" required
@@ -148,7 +140,7 @@ page_start("Profil Saya - Nexatech");
 
                 <div class="th-field-full">
                     <label for="password" class="th-label"><i data-lucide="key-round"></i> Password baru</label>
-                    <!-- Field password sengaja kosong: hanya diproses action bila diisi. -->
+                    
                     <input type="password" id="password" name="password"
                            class="th-input" placeholder="Kosongkan kalau tidak ingin mengganti password"
                            autocomplete="new-password">

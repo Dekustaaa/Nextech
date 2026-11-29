@@ -2,21 +2,21 @@
 
 
 
-function admin_start($judul, $desc, $halaman) {
+function admin_start($title, $desc, $page) {
     
-    $nama = $_SESSION["nama"] ?? "Admin Nexatech";
+    $name = $_SESSION["name"] ?? "Admin Nexatech";
     $email = $_SESSION["email"] ?? "admin@nexatech.id";
-    $inisial = strtoupper(substr($nama, 0, 2));
+    $inisial = strtoupper(substr($name, 0, 2));
 
     
     $menu = [
         ["Dashboard", "layout-dashboard", "dashboard.php"],
-        ["Produk", "box", "products.php"],
-        ["Kategori", "tag", "categories.php"],
-        ["Pesanan", "clipboard-list", "orders.php"],
-        ["Booking Teknisi", "calendar-days", "booking.php"],
-        ["Pelanggan", "users", "customers.php"],
-        ["Profil", "user-round", "profile.php"]
+        ["Products", "box", "products.php"],
+        ["Categories", "tag", "categories.php"],
+        ["Orders", "clipboard-list", "orders.php"],
+        ["Booking Technicians", "calendar-days", "booking.php"],
+        ["Customers", "users", "customers.php"],
+        ["Profile", "user-round", "profile.php"]
     ];
 
     $pageIcons = [
@@ -28,21 +28,21 @@ function admin_start($judul, $desc, $halaman) {
         "customers.php" => "users",
         "profile.php" => "user-round"
     ];
-    $pageIcon = $pageIcons[$halaman] ?? "sparkles";
+    $pageIcon = $pageIcons[$page] ?? "sparkles";
 
     $pageEyebrows = [
-        "dashboard.php" => "Ringkasan toko",
-        "products.php" => "Katalog produk",
+        "dashboard.php" => "Ringkasan store",
+        "products.php" => "Katalog product",
         "categories.php" => "Struktur katalog",
         "orders.php" => "Operasional penjualan",
-        "booking.php" => "Layanan teknisi",
-        "customers.php" => "Basis pelanggan",
-        "profile.php" => "Akun admin"
+        "booking.php" => "Services technicians",
+        "customers.php" => "Basis customers",
+        "profile.php" => "Account admin"
     ];
-    $pageEyebrow = $pageEyebrows[$halaman] ?? "Panel admin";
+    $pageEyebrow = $pageEyebrows[$page] ?? "Panel admin";
 
     $bulan = [1 => "Jan", 2 => "Feb", 3 => "Mar", 4 => "Apr", 5 => "Mei", 6 => "Jun", 7 => "Jul", 8 => "Agu", 9 => "Sep", 10 => "Okt", 11 => "Nov", 12 => "Des"];
-    $tanggal = date("d") . " " . $bulan[(int)date("n")] . " " . date("Y");
+    $date = date("d") . " " . $bulan[(int)date("n")] . " " . date("Y");
 ?>
 <!DOCTYPE html>
 <html lang="id">
@@ -50,7 +50,7 @@ function admin_start($judul, $desc, $halaman) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow">
-    <title><?php echo htmlspecialchars($judul); ?> - Nexatech Admin</title>
+    <title><?php echo htmlspecialchars($title); ?> - Nexatech Admin</title>
     <link rel="icon" type="image/svg+xml" href="/PWL-SAS/assets/img/logo.svg">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -106,11 +106,11 @@ function admin_start($judul, $desc, $halaman) {
         <div class="admin-nav-label">Menu utama</div>
         <nav class="admin-nav" aria-label="Navigasi admin">
             <?php foreach ($menu as $m) { ?>
-                <?php $aktif = ($m[2] == $halaman); ?>
-                <a href="<?php echo $m[2]; ?>" class="admin-nav-link<?php echo $aktif ? ' is-active' : ''; ?>"<?php echo $aktif ? ' aria-current="page"' : ''; ?>>
+                <?php $active = ($m[2] == $page); ?>
+                <a href="<?php echo $m[2]; ?>" class="admin-nav-link<?php echo $active ? ' is-active' : ''; ?>"<?php echo $active ? ' aria-current="page"' : ''; ?>>
                     <i data-lucide="<?php echo $m[1]; ?>" class="admin-nav-icon"></i>
                     <span><?php echo htmlspecialchars($m[0]); ?></span>
-                    <?php if ($aktif) { ?><span class="admin-nav-dot" aria-hidden="true"></span><?php } ?>
+                    <?php if ($active) { ?><span class="admin-nav-dot" aria-hidden="true"></span><?php } ?>
                 </a>
             <?php } ?>
         </nav>
@@ -118,7 +118,7 @@ function admin_start($judul, $desc, $halaman) {
         <div class="admin-sidebar-footer">
             <a href="/PWL-SAS/mainpage.php" class="admin-store-link">
                 <i data-lucide="store" class="w-4 h-4"></i>
-                <span>Lihat toko</span>
+                <span>View store</span>
                 <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 ml-auto"></i>
             </a>
             <a href="/PWL-SAS/actions/logout.php" class="admin-logout-link">
@@ -128,7 +128,7 @@ function admin_start($judul, $desc, $halaman) {
             <a href="profile.php" class="admin-user-card">
                 <span class="admin-user-avatar"><?php echo htmlspecialchars($inisial); ?></span>
                 <span class="admin-user-copy">
-                    <strong><?php echo htmlspecialchars($nama); ?></strong>
+                    <strong><?php echo htmlspecialchars($name); ?></strong>
                     <small><?php echo htmlspecialchars($email); ?></small>
                 </span>
                 <i data-lucide="chevron-right" class="w-4 h-4 admin-user-chevron"></i>
@@ -150,7 +150,7 @@ function admin_start($judul, $desc, $halaman) {
                     <i data-lucide="house" class="w-3.5 h-3.5"></i>
                     <span>Admin</span>
                     <i data-lucide="chevron-right" class="w-3 h-3"></i>
-                    <strong><?php echo htmlspecialchars($judul); ?></strong>
+                    <strong><?php echo htmlspecialchars($title); ?></strong>
                 </nav>
             </div>
 
@@ -166,12 +166,12 @@ function admin_start($judul, $desc, $halaman) {
                 </button>
                 <span class="admin-topbar-date">
                     <i data-lucide="calendar-days" class="w-3.5 h-3.5"></i>
-                    <?php echo htmlspecialchars($tanggal); ?>
+                    <?php echo htmlspecialchars($date); ?>
                 </span>
-                <a href="profile.php" class="admin-topbar-user" aria-label="Buka profil admin">
+                <a href="profile.php" class="admin-topbar-user" aria-label="Buka profile admin">
                     <span class="admin-topbar-avatar"><?php echo htmlspecialchars($inisial); ?></span>
                     <span class="admin-topbar-user-copy">
-                        <strong><?php echo htmlspecialchars($nama); ?></strong>
+                        <strong><?php echo htmlspecialchars($name); ?></strong>
                         <small>Administrator</small>
                     </span>
                     <i data-lucide="chevron-down" class="w-3.5 h-3.5"></i>
@@ -183,7 +183,7 @@ function admin_start($judul, $desc, $halaman) {
         <section class="admin-page-head">
             <div class="admin-page-head-copy">
                 <p class="admin-page-eyebrow"><?php echo htmlspecialchars($pageEyebrow); ?></p>
-                <h1 class="admin-page-title"><?php echo htmlspecialchars($judul); ?></h1>
+                <h1 class="admin-page-title"><?php echo htmlspecialchars($title); ?></h1>
                 <p class="admin-page-desc"><?php echo htmlspecialchars($desc); ?></p>
             </div>
             <span class="admin-page-icon" aria-hidden="true">

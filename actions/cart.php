@@ -8,29 +8,29 @@ require_login();
 if (!isset($_SESSION["cart"])) {
     $_SESSION["cart"] = [];
 }
-if (!isset($_SESSION["layanan"])) {
-    $_SESSION["layanan"] = [];
+if (!isset($_SESSION["services"])) {
+    $_SESSION["services"] = [];
 }
 
-$aksi = input_text($_GET, "aksi");
-$jenis = input_text($_GET, "jenis");
+$action = input_text($_GET, "action");
+$type = input_text($_GET, "type");
 $id = input_number($_GET, "id");
 
-if ($jenis == "layanan") {
-    $key = "layanan";
+if ($type == "services") {
+    $key = "services";
 } else {
     $key = "cart";
 }
 
 if (validate_id($id)) {
-    if ($aksi == "tambah") {
+    if ($action == "add") {
         if (isset($_SESSION[$key][$id])) {
             $_SESSION[$key][$id]++;
         } else {
             $_SESSION[$key][$id] = 1;
         }
     }
-    if ($aksi == "kurang") {
+    if ($action == "decrease") {
         if (isset($_SESSION[$key][$id])) {
             $_SESSION[$key][$id]--;
             if ($_SESSION[$key][$id] <= 0) {
@@ -38,11 +38,11 @@ if (validate_id($id)) {
             }
         }
     }
-    if ($aksi == "hapus") {
+    if ($action == "delete") {
         unset($_SESSION[$key][$id]);
     }
 }
 
-$kembali = $_SERVER["HTTP_REFERER"] ?? "/PWL-SAS/mainpage.php";
-header("Location: " . $kembali);
+$back = $_SERVER["HTTP_REFERER"] ?? "/PWL-SAS/mainpage.php";
+header("Location: " . $back);
 exit;

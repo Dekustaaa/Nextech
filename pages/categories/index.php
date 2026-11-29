@@ -12,46 +12,46 @@ require_once __DIR__ . "/../../repositories/ratings.php";
 require_once __DIR__ . "/../../components/landing/layout.php";
 
 
-$kategori_list = get_categories_with_brands($conn);
+$category_list = get_categories_with_brands($conn);
 
 
-$kategori_id = isset($_GET['kategori']) ? (int)$_GET['kategori'] : 0;
+$category_id = isset($_GET['category']) ? (int)$_GET['category'] : 0;
 $selected = null;
-foreach ($kategori_list as $kategori) {
-    if ((int)$kategori['category_id'] === $kategori_id) {
-        $selected = $kategori;
+foreach ($category_list as $category) {
+    if ((int)$category['category_id'] === $category_id) {
+        $selected = $category;
         break;
     }
 }
 if ($selected === null) {
-    $selected = $kategori_list[0] ?? null;
+    $selected = $category_list[0] ?? null;
 }
 
 
 $brand_slug = trim($_GET['brand'] ?? '');
-$brand_aktif = null;
+$active_brand = null;
 if ($selected !== null) {
     foreach ($selected['brands'] as $brand) {
         if ($brand['brand_slug'] === $brand_slug) {
-            $brand_aktif = $brand;
+            $active_brand = $brand;
             break;
         }
     }
 }
-if ($brand_slug !== '' && $brand_aktif === null) {
+if ($brand_slug !== '' && $active_brand === null) {
     $brand_slug = '';
 }
 
 
-$semua_produk_kategori = $selected ? get_products_by_category($conn, $selected['category_id']) : [];
+$all_category_products = $selected ? get_products_by_category($conn, $selected['category_id']) : [];
 $products = $selected ? get_products_by_category($conn, $selected['category_id'], $brand_slug) : [];
-$rating_produk = get_all_ratings($conn);
+$product_ratings = get_all_ratings($conn);
 
 
 $activeNav = 'products';
 $pageTitle = $selected
-    ? $selected['category_name'] . " - Kategori & Brand | Nexatech"
-    : "Kategori & Brand | Nexatech";
+    ? $selected['category_name'] . " - Categories & Brand | Nexatech"
+    : "Categories & Brand | Nexatech";
 page_start($pageTitle);
 ?>
 <div class="page-wrap">
@@ -60,20 +60,20 @@ page_start($pageTitle);
         <div class="page-hero-copy">
             <p class="page-eyebrow">Katalog Nexatech</p>
             <h1 id="katalog-title" class="page-title">
-                <?php echo $selected ? 'Jelajahi ' . htmlspecialchars($selected['category_name']) : 'Jelajahi kategori'; ?>
+                <?php echo $selected ? 'Jelajahi ' . htmlspecialchars($selected['category_name']) : 'Jelajahi category'; ?>
             </h1>
             <p class="page-subtitle">
                 <?php if ($selected) { ?>
                     <?php echo htmlspecialchars($selected['cat_description']); ?>
-                    Pilih brand favoritmu untuk mempersempit pencarian.
+                    Choose brand favoritmu for mempersempit search.
                 <?php } else { ?>
-                    Temukan produk teknologi berdasarkan kategori dan brand yang tersedia.
+                    Temukan product teknologi based on category and brand that available.
                 <?php } ?>
             </p>
             <div class="page-hero-actions">
                 <span class="th-badge th-badge-blue">
                     <i data-lucide="layers-3" class="w-3 h-3"></i>
-                    <?php echo count($kategori_list); ?> kategori
+                    <?php echo count($category_list); ?> category
                 </span>
                 <?php if ($selected) { ?>
                     <span class="th-badge th-badge-slate">
@@ -90,32 +90,32 @@ page_start($pageTitle);
     </section>
 
     
-    <section class="home-section" id="kategori" aria-labelledby="pilih-kategori-title">
+    <section class="home-section" id="category" aria-labelledby="choose-category-title">
         <div class="home-section-head">
             <div>
-                <h2 id="pilih-kategori-title" class="th-section-title">Pilih kategori</h2>
-                <p class="th-section-sub">Semua kategori produk dan layanan Nexatech.</p>
+                <h2 id="choose-category-title" class="th-section-title">Choose category</h2>
+                <p class="th-section-sub">All category product and services Nexatech.</p>
             </div>
-            <a href="/PWL-SAS/mainpage.php#produk" class="th-btn th-btn-ghost th-btn-sm">
+            <a href="/PWL-SAS/mainpage.php#products" class="th-btn th-btn-ghost th-btn-sm">
                 <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
-                Kembali ke beranda
+                Back ke home
             </a>
         </div>
 
         <div class="catalog-categories">
-            <?php foreach ($kategori_list as $kategori) { ?>
-                <?php $aktif = $selected && (int)$selected['category_id'] === (int)$kategori['category_id']; ?>
+            <?php foreach ($category_list as $category) { ?>
+                <?php $active = $selected && (int)$selected['category_id'] === (int)$category['category_id']; ?>
                 <a
-                    href="/PWL-SAS/pages/categories/index.php?kategori=<?php echo (int)$kategori['category_id']; ?>#brand"
-                    class="catalog-category<?php echo $aktif ? ' is-active' : ''; ?>"
-                    <?php echo $aktif ? 'aria-current="page"' : ''; ?>
+                    href="/PWL-SAS/pages/categories/index.php?category=<?php echo (int)$category['category_id']; ?>#brand"
+                    class="catalog-category<?php echo $active ? ' is-active' : ''; ?>"
+                    <?php echo $active ? 'aria-current="page"' : ''; ?>
                 >
                     <span class="catalog-category-icon">
-                        <i data-lucide="<?php echo htmlspecialchars($kategori['image'] ?: 'cpu'); ?>"></i>
+                        <i data-lucide="<?php echo htmlspecialchars($category['image'] ?: 'cpu'); ?>"></i>
                     </span>
                     <span class="catalog-category-copy">
-                        <strong><?php echo htmlspecialchars($kategori['category_name']); ?></strong>
-                        <small><?php echo count($kategori['brands']); ?> brand tersedia</small>
+                        <strong><?php echo htmlspecialchars($category['category_name']); ?></strong>
+                        <small><?php echo count($category['brands']); ?> brand available</small>
                     </span>
                     <i data-lucide="chevron-right" class="catalog-category-arrow"></i>
                 </a>
@@ -129,10 +129,10 @@ page_start($pageTitle);
             <div class="home-section-head">
                 <div>
                     <h2 id="brand-title" class="th-section-title">Brand <?php echo htmlspecialchars($selected['category_name']); ?></h2>
-                    <p class="th-section-sub">Pilih brand untuk melihat produk yang tersedia.</p>
+                    <p class="th-section-sub">Choose brand for melihat product that available.</p>
                 </div>
-                <?php if ($brand_aktif) { ?>
-                    <a href="/PWL-SAS/pages/categories/index.php?kategori=<?php echo (int)$selected['category_id']; ?>#produk" class="th-btn th-btn-ghost th-btn-sm">
+                <?php if ($active_brand) { ?>
+                    <a href="/PWL-SAS/pages/categories/index.php?category=<?php echo (int)$selected['category_id']; ?>#products" class="th-btn th-btn-ghost th-btn-sm">
                         <i data-lucide="x" class="w-3.5 h-3.5"></i>
                         Reset brand
                     </a>
@@ -141,24 +141,24 @@ page_start($pageTitle);
 
             
             <div class="brand-grid">
-                <a href="/PWL-SAS/pages/categories/index.php?kategori=<?php echo (int)$selected['category_id']; ?>#produk"
-                   class="brand-card<?php echo $brand_aktif === null ? ' is-active' : ''; ?>">
+                <a href="/PWL-SAS/pages/categories/index.php?category=<?php echo (int)$selected['category_id']; ?>#products"
+                   class="brand-card<?php echo $active_brand === null ? ' is-active' : ''; ?>">
                     <span class="brand-mark brand-mark-all"><i data-lucide="layout-grid"></i></span>
                     <span class="brand-card-copy">
-                        <strong>Semua</strong>
-                        <small><?php echo count($semua_produk_kategori); ?> produk</small>
+                        <strong>All</strong>
+                        <small><?php echo count($all_category_products); ?> product</small>
                     </span>
                     <span class="brand-check"><i data-lucide="check"></i></span>
                 </a>
 
                 <?php foreach ($selected['brands'] as $brand) { ?>
-                    <?php $brand_aktif_ini = $brand_aktif && $brand_aktif['brand_id'] === $brand['brand_id']; ?>
-                    <a href="/PWL-SAS/pages/categories/index.php?kategori=<?php echo (int)$selected['category_id']; ?>&amp;brand=<?php echo urlencode($brand['brand_slug']); ?>#produk"
-                       class="brand-card<?php echo $brand_aktif_ini ? ' is-active' : ''; ?>">
+                    <?php $active_brand_item = $active_brand && $active_brand['brand_id'] === $brand['brand_id']; ?>
+                    <a href="/PWL-SAS/pages/categories/index.php?category=<?php echo (int)$selected['category_id']; ?>&amp;brand=<?php echo urlencode($brand['brand_slug']); ?>#products"
+                       class="brand-card<?php echo $active_brand_item ? ' is-active' : ''; ?>">
                         <span class="brand-mark"><?php echo htmlspecialchars(strtoupper(substr($brand['brand_name'], 0, 2))); ?></span>
                         <span class="brand-card-copy">
                             <strong><?php echo htmlspecialchars($brand['brand_name']); ?></strong>
-                            <small>Lihat produk</small>
+                            <small>View product</small>
                         </span>
                         <span class="brand-check"><i data-lucide="check"></i></span>
                     </a>
@@ -167,48 +167,48 @@ page_start($pageTitle);
         </section>
 
         
-        <section class="home-section" id="produk" aria-labelledby="produk-kategori-title">
+        <section class="home-section" id="products" aria-labelledby="products-category-title">
             <div class="home-section-head">
                 <div>
-                    <h2 id="produk-kategori-title" class="th-section-title">
-                        <?php echo $brand_aktif ? 'Produk ' . htmlspecialchars($brand_aktif['brand_name']) : 'Semua produk ' . htmlspecialchars($selected['category_name']); ?>
+                    <h2 id="product-category-title" class="th-section-title">
+                        <?php echo $active_brand ? 'Products ' . htmlspecialchars($active_brand['brand_name']) : 'All product ' . htmlspecialchars($selected['category_name']); ?>
                     </h2>
                     <p class="th-section-sub">
-                        <?php echo count($products); ?> produk ditemukan
-                        <?php if ($brand_aktif) { ?>
-                            untuk brand <span class="font-semibold text-slate-700"><?php echo htmlspecialchars($brand_aktif['brand_name']); ?></span>
+                        <?php echo count($products); ?> product found
+                        <?php if ($active_brand) { ?>
+                            for brand <span class="font-semibold text-slate-700"><?php echo htmlspecialchars($active_brand['brand_name']); ?></span>
                         <?php } ?>
                     </p>
                 </div>
-                <a href="/PWL-SAS/mainpage.php#produk" class="th-btn th-btn-outline th-btn-sm">
+                <a href="/PWL-SAS/mainpage.php#products" class="th-btn th-btn-outline th-btn-sm">
                     <i data-lucide="shopping-bag" class="w-3.5 h-3.5"></i>
-                    Semua produk
+                    All product
                 </a>
             </div>
 
             <?php if (empty($products)) { ?>
                 <div class="empty-state">
                     <span class="empty-state-icon"><i data-lucide="package-search" class="w-5 h-5"></i></span>
-                    <h3 class="empty-state-title">Produk belum tersedia</h3>
+                    <h3 class="empty-state-title">Products not yet available</h3>
                     <p class="empty-state-copy">
-                        <?php if ($brand_aktif) { ?>
-                            Belum ada produk <?php echo htmlspecialchars($brand_aktif['brand_name']); ?> di kategori <?php echo htmlspecialchars($selected['category_name']); ?>. Coba brand lain atau lihat semua produk kategori ini.
+                        <?php if ($active_brand) { ?>
+                            Not yet available product <?php echo htmlspecialchars($active_brand['brand_name']); ?> in category <?php echo htmlspecialchars($selected['category_name']); ?>. Coba brand lain atau view all product category ini.
                         <?php } else { ?>
-                            Produk untuk kategori <?php echo htmlspecialchars($selected['category_name']); ?> akan segera hadir.
+                            Products for category <?php echo htmlspecialchars($selected['category_name']); ?> will soon hadir.
                         <?php } ?>
                     </p>
-                    <a href="/PWL-SAS/pages/categories/index.php?kategori=<?php echo (int)$selected['category_id']; ?>#produk" class="th-btn th-btn-outline th-btn-sm mt-2">
-                        Lihat semua brand
+                    <a href="/PWL-SAS/pages/categories/index.php?category=<?php echo (int)$selected['category_id']; ?>#products" class="th-btn th-btn-outline th-btn-sm mt-2">
+                        View all brand
                     </a>
                 </div>
             <?php } else { ?>
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                     <?php foreach ($products as $row) { ?>
                         <?php
-                        $r = $rating_produk[$row['product_id']] ?? null;
-                        $rata = $r ? round((float)$r['rata_rata'], 1) : 0;
-                        $jumlah_rating = $r ? (int)$r['jumlah'] : 0;
-                        $label_produk = trim(($row['brand_name'] ?? '') . ' · ' . ($row['category_name'] ?? ''), ' ·');
+                        $r = $product_ratings[$row['product_id']] ?? null;
+                        $average = $r ? round((float)$r['average_rating'], 1) : 0;
+                        $rating_count = $r ? (int)$r['count'] : 0;
+                        $product_label = trim(($row['brand_name'] ?? '') . ' · ' . ($row['category_name'] ?? ''), ' ·');
                         ?>
                         <article class="product-card">
                             <div>
@@ -220,7 +220,7 @@ page_start($pageTitle);
 
                                 <span class="product-category">
                                     <i data-lucide="tag" class="w-3 h-3"></i>
-                                    <?php echo htmlspecialchars($label_produk !== '' ? $label_produk : 'Produk'); ?>
+                                    <?php echo htmlspecialchars($product_label !== '' ? $product_label : 'Products'); ?>
                                 </span>
 
                                 <h3 class="product-name"><?php echo htmlspecialchars($row['product_name']); ?></h3>
@@ -228,10 +228,10 @@ page_start($pageTitle);
 
                                 <div class="mt-2 flex items-center gap-1">
                                     <?php for ($i = 1; $i <= 5; $i++) { ?>
-                                        <i data-lucide="star" class="w-3 h-3 <?php echo $i <= round($rata) ? 'text-amber-400 fill-amber-400' : 'text-slate-300'; ?>"></i>
+                                        <i data-lucide="star" class="w-3 h-3 <?php echo $i <= round($average) ? 'text-amber-400 fill-amber-400' : 'text-slate-300'; ?>"></i>
                                     <?php } ?>
                                     <span class="ml-1 text-[10px] text-slate-500">
-                                        <?php echo $jumlah_rating > 0 ? number_format($rata, 1, ',', '.') . ' (' . $jumlah_rating . ')' : 'Belum ada rating'; ?>
+                                        <?php echo $rating_count > 0 ? number_format($average, 1, ',', '.') . ' (' . $rating_count . ')' : 'Not yet available rating'; ?>
                                     </span>
                                 </div>
                             </div>
@@ -239,17 +239,17 @@ page_start($pageTitle);
                             <div class="product-footer">
                                 <div class="flex items-center justify-between gap-2">
                                     <span class="product-price">Rp <?php echo number_format((int)$row['price'], 0, ',', '.'); ?></span>
-                                    <span class="th-badge th-badge-green">Stok tersedia</span>
+                                    <span class="th-badge th-badge-green">Stock available</span>
                                 </div>
 
                                 <div class="grid grid-cols-2 gap-2 mt-3">
                                     <a href="/PWL-SAS/views/products/laptop.php?id=<?php echo (int)$row['product_id']; ?>" class="th-btn th-btn-outline th-btn-sm">
                                         <i data-lucide="eye" class="w-3.5 h-3.5"></i>
-                                        Lihat
+                                        View
                                     </a>
-                                    <a href="/PWL-SAS/actions/cart.php?aksi=tambah&jenis=produk&id=<?php echo (int)$row['product_id']; ?>" class="th-btn th-btn-primary th-btn-sm">
+                                    <a href="/PWL-SAS/actions/cart.php?action=add&type=product&id=<?php echo (int)$row['product_id']; ?>" class="th-btn th-btn-primary th-btn-sm">
                                         <i data-lucide="shopping-cart" class="w-3.5 h-3.5"></i>
-                                        Keranjang
+                                        Cart
                                     </a>
                                 </div>
                             </div>

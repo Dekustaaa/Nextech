@@ -54,8 +54,8 @@ function get_products_by_keyword($conn, $keyword) {
     return $data;
 }
 
-function get_products_by_category($conn, $kategori, $brand_slug = "") {
-    $kategori = (int)$kategori;
+function get_products_by_category($conn, $category, $brand_slug = "") {
+    $category = (int)$category;
     $brand_slug = trim($brand_slug);
 
     
@@ -72,9 +72,9 @@ function get_products_by_category($conn, $kategori, $brand_slug = "") {
 
     $stmt = mysqli_prepare($conn, $sql);
     if ($brand_slug !== "") {
-        mysqli_stmt_bind_param($stmt, "is", $kategori, $brand_slug);
+        mysqli_stmt_bind_param($stmt, "is", $category, $brand_slug);
     } else {
-        mysqli_stmt_bind_param($stmt, "i", $kategori);
+        mysqli_stmt_bind_param($stmt, "i", $category);
     }
     mysqli_stmt_execute($stmt);
     $result = mysqli_stmt_get_result($stmt);
@@ -95,12 +95,12 @@ function delete_product($conn, $id) {
     return $ok;
 }
 
-function get_products_by_budget($conn, $budget, $kategori) {
+function get_products_by_budget($conn, $budget, $category) {
     
     $budget = (int)$budget;
-    $kategori = (int)$kategori;
-    if ($kategori > 0) {
-        $sql = "SELECT * FROM products WHERE price <= $budget AND category_id = $kategori ORDER BY price DESC";
+    $category = (int)$category;
+    if ($category > 0) {
+        $sql = "SELECT * FROM products WHERE price <= $budget AND category_id = $category ORDER BY price DESC";
     } else {
         $sql = "SELECT * FROM products WHERE price <= $budget ORDER BY price DESC";
     }
@@ -112,11 +112,11 @@ function get_products_by_budget($conn, $budget, $kategori) {
     return $data;
 }
 
-function get_cheapest_products($conn, $kategori) {
+function get_cheapest_products($conn, $category) {
     
-    $kategori = (int)$kategori;
-    if ($kategori > 0) {
-        $sql = "SELECT * FROM products WHERE category_id = $kategori ORDER BY price ASC LIMIT 1";
+    $category = (int)$category;
+    if ($category > 0) {
+        $sql = "SELECT * FROM products WHERE category_id = $category ORDER BY price ASC LIMIT 1";
     } else {
         $sql = "SELECT * FROM products ORDER BY price ASC LIMIT 1";
     }
@@ -124,26 +124,26 @@ function get_cheapest_products($conn, $kategori) {
     return mysqli_fetch_assoc($query);
 }
 
-function save_product($conn, $nama, $kategori, $harga, $stok, $deskripsi, $url, $badge) {
+function save_product($conn, $name, $category, $price, $stock, $description, $url, $badge) {
     
-    $kategori = (int)$kategori;
-    $harga = (int)$harga;
-    $stok = (int)$stok;
+    $category = (int)$category;
+    $price = (int)$price;
+    $stock = (int)$stock;
     $stmt = mysqli_prepare($conn, "INSERT INTO products (category_id, product_name, price, stock, description, url, badge) VALUES (?, ?, ?, ?, ?, ?, ?)");
-    mysqli_stmt_bind_param($stmt, "isiisss", $kategori, $nama, $harga, $stok, $deskripsi, $url, $badge);
+    mysqli_stmt_bind_param($stmt, "isiisss", $category, $name, $price, $stock, $description, $url, $badge);
     $ok = mysqli_stmt_execute($stmt);
     mysqli_stmt_close($stmt);
     return $ok;
 }
 
-function update_product($conn, $id, $nama, $kategori, $harga, $stok, $deskripsi, $url, $badge) {
+function update_product($conn, $id, $name, $category, $price, $stock, $description, $url, $badge) {
     
     $id = (int)$id;
-    $kategori = (int)$kategori;
-    $harga = (int)$harga;
-    $stok = (int)$stok;
+    $category = (int)$category;
+    $price = (int)$price;
+    $stock = (int)$stock;
     $stmt = mysqli_prepare($conn, "UPDATE products SET category_id=?, product_name=?, price=?, stock=?, description=?, url=?, badge=? WHERE product_id=?");
-    mysqli_stmt_bind_param($stmt, "isiisssi", $kategori, $nama, $harga, $stok, $deskripsi, $url, $badge, $id);
+    mysqli_stmt_bind_param($stmt, "isiisssi", $category, $name, $price, $stock, $description, $url, $badge, $id);
     $ok = mysqli_stmt_execute($stmt);
     mysqli_stmt_close($stmt);
     return $ok;

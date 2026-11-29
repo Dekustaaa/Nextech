@@ -3,7 +3,7 @@
 function get_customers($conn) {
     
     $sql = "SELECT u.user_id, u.full_name, u.email, u.phone_number, u.created_at, up.address, up.date_of_birth,
-                   (SELECT COUNT(*) FROM orders o WHERE o.user_id = u.user_id) AS jml_pesanan
+                   (SELECT COUNT(*) FROM orders o WHERE o.user_id = u.user_id) AS order_count
             FROM users u
             LEFT JOIN user_profiles up ON u.user_id = up.user_id
             WHERE u.role_id = 2

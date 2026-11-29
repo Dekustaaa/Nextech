@@ -5,75 +5,75 @@ function init_cart() {
     if (!isset($_SESSION["cart"])) {
         $_SESSION["cart"] = [];
     }
-    if (!isset($_SESSION["layanan"])) {
-        $_SESSION["layanan"] = [];
+    if (!isset($_SESSION["services"])) {
+        $_SESSION["services"] = [];
     }
 }
 
 function get_cart_items($conn) {
-    $isi = [];
-    foreach ($_SESSION["cart"] as $id => $jumlah) {
+    $content = [];
+    foreach ($_SESSION["cart"] as $id => $count) {
         $id = (int)$id;
         
-        $produk = get_product_by_id($conn, $id);
-        if (!$produk) {
+        $products = get_product_by_id($conn, $id);
+        if (!$products) {
             continue;
         }
         
-        $subtotal = $produk["price"] * $jumlah;
-        $isi[] = [
-            "jenis" => "produk",
+        $subtotal = $products["price"] * $count;
+        $content[] = [
+            "type" => "product",
             "id" => $id,
-            "nama" => $produk["product_name"],
-            "deskripsi" => $produk["description"],
-            "gambar" => $produk["url"],
-            "harga" => $produk["price"],
-            "qty" => $jumlah,
+            "name" => $products["product_name"],
+            "description" => $products["description"],
+            "gambar" => $products["url"],
+            "price" => $products["price"],
+            "qty" => $count,
             "subtotal" => $subtotal
         ];
     }
-    foreach ($_SESSION["layanan"] as $id => $jumlah) {
+    foreach ($_SESSION["services"] as $id => $count) {
         $id = (int)$id;
         
-        $layanan = get_service_by_id($conn, $id);
-        if (!$layanan) {
+        $services = get_service_by_id($conn, $id);
+        if (!$services) {
             continue;
         }
-        $subtotal = $layanan["base_price"] * $jumlah;
-        $isi[] = [
-            "jenis" => "layanan",
+        $subtotal = $services["base_price"] * $count;
+        $content[] = [
+            "type" => "services",
             "id" => $id,
-            "nama" => $layanan["service_name"],
-            "deskripsi" => $layanan["description"],
+            "name" => $services["service_name"],
+            "description" => $services["description"],
             "gambar" => "",
-            "harga" => $layanan["base_price"],
-            "qty" => $jumlah,
+            "price" => $services["base_price"],
+            "qty" => $count,
             "subtotal" => $subtotal
         ];
     }
-    return $isi;
+    return $content;
 }
 
-function calculate_cart($isi) {
-    $produk = 0;
-    $layanan = 0;
-    $jml_produk = 0;
-    $jml_layanan = 0;
+function calculate_cart($content) {
+    $products = 0;
+    $services = 0;
+    $product_count = 0;
+    $service_count = 0;
     
-    foreach ($isi as $item) {
-        if ($item["jenis"] == "produk") {
-            $produk += $item["subtotal"];
-            $jml_produk++;
+    foreach ($content as $item) {
+        if ($item["type"] == "product") {
+            $products += $item["subtotal"];
+            $product_count++;
         } else {
-            $layanan += $item["subtotal"];
-            $jml_layanan++;
+            $services += $item["subtotal"];
+            $service_count++;
         }
     }
     return [
-        "produk" => $produk,
-        "layanan" => $layanan,
-        "total" => $produk + $layanan,
-        "jml_produk" => $jml_produk,
-        "jml_layanan" => $jml_layanan
+        "product" => $products,
+        "services" => $services,
+        "total" => $products + $services,
+        "product_count" => $product_count,
+        "service_count" => $service_count
     ];
 }

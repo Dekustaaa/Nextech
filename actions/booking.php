@@ -12,18 +12,18 @@ if ($_SERVER['REQUEST_METHOD'] != 'POST') {
     exit;
 }
 
-$nama = input_text($_POST, 'nama');
-$telepon = input_text($_POST, 'telepon');
+$name = input_text($_POST, 'name');
+$phone = input_text($_POST, 'phone');
 $service_id = input_number($_POST, 'service_id');
 $technician_id = input_number($_POST, 'technician_id');
-$alamat = input_text($_POST, 'alamat');
-$tanggal = input_text($_POST, 'tanggal');
-$jam = input_text($_POST, 'jam');
-$keluhan = input_text($_POST, 'keluhan');
+$address = input_text($_POST, 'address');
+$date = input_text($_POST, 'date');
+$time = input_text($_POST, 'time');
+$complaint = input_text($_POST, 'complaint');
 
 $error = validate_booking($_POST);
 if ($error !== null) {
-    $_SESSION['pesan_booking'] = ['gagal', $error];
+    $_SESSION['booking_message'] = ['failure', $error];
     header("Location: /PWL-SAS/views/technician_booking.php");
     exit;
 }
@@ -33,9 +33,9 @@ if ($technician_id == 0) {
     $technician_id = $auto ? (int)$auto['technician_id'] : 0;
 } else {
     
-    $cek = is_technician_available($conn, $technician_id);
-    if (!$cek) {
-        $_SESSION['pesan_booking'] = ['gagal', 'Teknisi yang dipilih sudah tidak tersedia. Silakan pilih yang lain.'];
+    $check = is_technician_available($conn, $technician_id);
+    if (!$check) {
+        $_SESSION['booking_message'] = ['failure', 'Technicians that selected sudah no available. Silakan choose that lain.'];
         header("Location: /PWL-SAS/views/technician_booking.php");
         exit;
     }
@@ -43,8 +43,8 @@ if ($technician_id == 0) {
 
 $no_booking = "BK-" . date("ymdHis");
 
-if (!save_booking($conn, $no_booking, $nama, $telepon, $service_id, $technician_id, $alamat, $tanggal, $jam, $keluhan)) {
-    $_SESSION['pesan_booking'] = ['gagal', 'Gagal menyimpan booking.'];
+if (!save_booking($conn, $no_booking, $name, $phone, $service_id, $technician_id, $address, $date, $time, $complaint)) {
+    $_SESSION['booking_message'] = ['failure', 'Failed menyimpan booking.'];
     header("Location: /PWL-SAS/views/technician_booking.php");
     exit;
 }
@@ -53,6 +53,6 @@ if (!save_booking($conn, $no_booking, $nama, $telepon, $service_id, $technician_
     mark_technician_busy($conn, $technician_id);
 }
 
-$_SESSION['pesan_booking'] = ['sukses', "Permintaan berhasil dikirim! Nomor booking Anda: $no_booking"];
+$_SESSION['booking_message'] = ['success', "Permintaan berhasil dikirim! Nomor booking You: $no_booking"];
 header("Location: /PWL-SAS/views/technician_booking.php");
 exit;

@@ -7,33 +7,33 @@ require_once __DIR__ . "/../validations.php";
 require_login();
 
 $id = (int)$_SESSION["user_id"];
-$nama = input_text($_POST, "nama");
+$name = input_text($_POST, "name");
 $email = input_text($_POST, "email");
-$telepon = input_text($_POST, "telepon");
+$phone = input_text($_POST, "phone");
 $password = (string)($_POST["password"] ?? "");
-$balik_admin = "/PWL-SAS/views/admin/profile.php";
-$balik_user = "/PWL-SAS/views/profile.php";
-$balik = ($_SESSION["role_id"] ?? 2) == 1 ? $balik_admin : $balik_user;
-$key_pesan = ($_SESSION["role_id"] ?? 2) == 1 ? "admin_pesan" : "user_pesan";
+$admin_back = "/PWL-SAS/views/admin/profile.php";
+$user_back = "/PWL-SAS/views/profile.php";
+$back = ($_SESSION["role_id"] ?? 2) == 1 ? $admin_back : $user_back;
+$message_key = ($_SESSION["role_id"] ?? 2) == 1 ? "admin_message" : "user_pesan";
 
 $error = validate_profile($_POST);
 if ($error !== null) {
-    $_SESSION[$key_pesan] = $error;
-    header("Location: " . $balik);
+    $_SESSION[$message_key] = $error;
+    header("Location: " . $back);
     exit;
 }
 
-$cek = get_user_by_email($conn, $email);
-if ($cek && $cek["user_id"] != $id) {
-    $_SESSION[$key_pesan] = "Email sudah dipakai.";
-    header("Location: " . $balik);
+$check = get_user_by_email($conn, $email);
+if ($check && $check["user_id"] != $id) {
+    $_SESSION[$message_key] = "Email sudah dipakai.";
+    header("Location: " . $back);
     exit;
 }
 
-update_account($conn, $id, $nama, $email, $telepon, $password);
-$_SESSION["nama"] = $nama;
+update_account($conn, $id, $name, $email, $phone, $password);
+$_SESSION["name"] = $name;
 $_SESSION["email"] = $email;
-$_SESSION[$key_pesan] = "Akun berhasil diubah.";
+$_SESSION[$message_key] = "Account berhasil diubah.";
 
-header("Location: " . $balik);
+header("Location: " . $back);
 exit;

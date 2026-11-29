@@ -4,12 +4,12 @@ session_start();
 require_once __DIR__ . "/../../components/landing/layout.php";
 
 
-$pesan = $_SESSION["auth_pesan"] ?? "";
-unset($_SESSION["auth_pesan"]);
+$message = $_SESSION["auth_message"] ?? "";
+unset($_SESSION["auth_message"]);
 
 
 $activeNav = '';
-page_start("Daftar - Nexatech");
+page_start("Register - Nexatech");
 ?>
 <div class="auth-shell">
     <div class="auth-card">
@@ -19,30 +19,30 @@ page_start("Daftar - Nexatech");
                     <i data-lucide="user-plus" class="w-3.5 h-3.5"></i>
                     Join Nexatech
                 </span>
-                <h1 class="auth-visual-title">Mulai perjalanan teknologi Anda bersama Nexatech.</h1>
+                <h1 class="auth-visual-title">Mulai perjalanan teknologi You bersama Nexatech.</h1>
                 <p class="auth-visual-copy">
-                    Buat akun gratis untuk berbelanja, menyimpan riwayat pesanan, dan memesan teknisi kapan saja.
+                    Buat account gratis for berbelanja, menyimpan history orders, and memesan technicians kapan saja.
                 </p>
 
                 <div class="auth-benefits">
                     <div class="auth-benefit">
                         <span class="auth-benefit-icon"><i data-lucide="gift" class="w-4 h-4"></i></span>
-                        Promo dan penawaran spesial
+                        Promo and penawaran spesial
                     </div>
                     <div class="auth-benefit">
                         <span class="auth-benefit-icon"><i data-lucide="history" class="w-4 h-4"></i></span>
-                        Riwayat pesanan tersimpan
+                        History orders tersimpan
                     </div>
                     <div class="auth-benefit">
                         <span class="auth-benefit-icon"><i data-lucide="headphones" class="w-4 h-4"></i></span>
-                        Bantuan pelanggan 24/7
+                        Help customers 24/7
                     </div>
                 </div>
             </div>
 
             <div class="auth-visual-footer">
                 <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
-                Nexatech 2.0 &mdash; teknologi untuk ide besarmu.
+                Nexatech 2.0 &mdash; teknologi for ide besarmu.
             </div>
         </aside>
 
@@ -53,28 +53,28 @@ page_start("Daftar - Nexatech");
                     <span class="brand-text">Nexatech<span>.</span></span>
                 </div>
 
-                <h2 class="auth-title">Buat akun baru</h2>
-                <p class="auth-subtitle">Daftar gratis dan mulai gunakan semua layanan Nexatech.</p>
+                <h2 class="auth-title">Buat account new</h2>
+                <p class="auth-subtitle">Register gratis and mulai gunakan all services Nexatech.</p>
 
                 <?php ?>
-                <?php if ($pesan != "") { ?>
+                <?php if ($message != "") { ?>
                     <div class="th-alert th-alert-danger mb-4" role="alert">
                         <i data-lucide="alert-circle" class="w-4 h-4 shrink-0"></i>
-                        <span><?php echo htmlspecialchars($pesan); ?></span>
+                        <span><?php echo htmlspecialchars($message); ?></span>
                     </div>
                 <?php } ?>
 
                 
                 <form action="/PWL-SAS/actions/register.php" method="POST" class="space-y-3.5">
                     <div>
-                        <label for="nama" class="th-label"><i data-lucide="user-round"></i> Nama lengkap</label>
-                        <input type="text" id="nama" name="nama" required placeholder="Nama kamu"
+                        <label for="name" class="th-label"><i data-lucide="user-round"></i> Name full</label>
+                        <input type="text" id="name" name="name" required placeholder="Name kamu"
                                class="th-input" autocomplete="name">
                     </div>
 
                     <div>
                         <label for="email" class="th-label"><i data-lucide="mail"></i> Email</label>
-                        <input type="email" id="email" name="email" required placeholder="nama@email.com"
+                        <input type="email" id="email" name="email" required placeholder="name@email.com"
                                class="th-input" autocomplete="email">
                     </div>
 
@@ -86,12 +86,12 @@ page_start("Daftar - Nexatech");
 
                     <button type="submit" class="th-btn th-btn-primary th-btn-full !mt-4">
                         <i data-lucide="user-plus" class="w-4 h-4"></i>
-                        Daftar
+                        Register
                     </button>
                 </form>
 
-                <p class="auth-switch">Sudah punya akun? <a href="/PWL-SAS/views/auth/login.php">Masuk di sini</a></p>
-                <a href="/PWL-SAS/mainpage.php" class="auth-back">Kembali ke beranda</a>
+                <p class="auth-switch">Sudah punya account? <a href="/PWL-SAS/views/auth/login.php">Sign in in sini</a></p>
+                <a href="/PWL-SAS/mainpage.php" class="auth-back">Back ke home</a>
             </div>
         </section>
     </div>

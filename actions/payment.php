@@ -18,18 +18,18 @@ if ($error !== null) {
 }
 
 $no_order = input_text($_POST, "no_order");
-$metode = input_text($_POST, "metode");
+$method = input_text($_POST, "method");
 $total = input_number($_POST, "total");
 
-$_SESSION["pesanan"] = [
+$_SESSION["order"] = [
     "no_order" => $no_order,
-    "metode" => $metode,
+    "method" => $method,
     "total" => $total,
-    "tanggal" => date("d-m-Y H:i")
+    "date" => date("d-m-Y H:i")
 ];
 
 $_SESSION["cart"] = [];
-$_SESSION["layanan"] = [];
+$_SESSION["services"] = [];
 
 header("Location: /PWL-SAS/views/payment_success.php");
 exit;

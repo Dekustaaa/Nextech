@@ -12,24 +12,24 @@ require_admin();
 
 $total_orders = total_orders($conn);
 $todays_orders = todays_orders($conn);
-$pendapatan = monthly_revenue($conn);
-$teknisi_total = total_technicians($conn);
-$teknisi_ada = available_technicians($conn);
-$pelanggan = total_customers($conn);
-$total_produk = total_products($conn);
-$terlaris = top_products($conn);
-$daftar_pesanan = latest_orders($conn);
-$daftar_layanan = popular_services($conn);
+$revenue = monthly_revenue($conn);
+$total_technicians = total_technicians($conn);
+$available_technicians = available_technicians($conn);
+$customers = total_customers($conn);
+$product_count = total_products($conn);
+$bestseller = top_products($conn);
+$order_list = latest_orders($conn);
+$service_list = popular_services($conn);
 
 
-$kartu = [
-    ["Total pesanan", "Semua", number_format($total_orders, 0, ",", "."), $todays_orders . " pesanan baru hari ini"],
-    ["Pendapatan", "Bulan ini", format_compact($pendapatan), "Omzet bulan ini"],
-    ["Teknisi aktif", "dari " . $teknisi_total, number_format($teknisi_ada, 0, ",", "."), "Siap menerima kunjungan"],
-    ["Pelanggan", "Terdaftar", number_format($pelanggan, 0, ",", "."), "Pengguna dengan role user"]
+$card = [
+    ["Total orders", "All", number_format($total_orders, 0, ",", "."), $todays_orders . " orders new hari ini"],
+    ["Pendapatan", "Bulan ini", format_compact($revenue), "Omzet bulan ini"],
+    ["Technicians active", "dari " . $total_technicians, number_format($available_technicians, 0, ",", "."), "Siap menerima kunjungan"],
+    ["Customers", "Terdaftar", number_format($customers, 0, ",", "."), "User with role user"]
 ];
 
-admin_start("Dashboard Admin", "Kelola produk, pesanan, teknisi, dan operasional bisnis dari satu tempat.", "dashboard.php");
+admin_start("Dashboard Admin", "Manage product, orders, technicians, and operasional bisnis dari satu tempat.", "dashboard.php");
 ?>
 <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
     
@@ -38,8 +38,8 @@ admin_start("Dashboard Admin", "Kelola produk, pesanan, teknisi, dan operasional
             <i data-lucide="plus" class="w-4 h-4"></i>
         </span>
         <div>
-            <p class="font-bold text-sm text-slate-900">Tambah produk</p>
-            <p class="text-[11px] text-slate-500">Buat listing baru</p>
+            <p class="font-bold text-sm text-slate-900">Add product</p>
+            <p class="text-[11px] text-slate-500">Buat listing new</p>
         </div>
     </a>
     <a href="booking.php" class="bg-white rounded-2xl border border-slate-100 p-4 flex items-center gap-3 hover:shadow-sm">
@@ -47,7 +47,7 @@ admin_start("Dashboard Admin", "Kelola produk, pesanan, teknisi, dan operasional
             <i data-lucide="calendar" class="w-4 h-4"></i>
         </span>
         <div>
-            <p class="font-bold text-sm text-slate-900">Jadwalkan teknisi</p>
+            <p class="font-bold text-sm text-slate-900">Jadwalkan technicians</p>
             <p class="text-[11px] text-slate-500">Atur kunjungan</p>
         </div>
     </a>
@@ -56,15 +56,15 @@ admin_start("Dashboard Admin", "Kelola produk, pesanan, teknisi, dan operasional
             <i data-lucide="users" class="w-4 h-4"></i>
         </span>
         <div>
-            <p class="font-bold text-sm text-slate-900">Kelola pelanggan</p>
-            <p class="text-[11px] text-slate-500">Lihat profil & aktivitas</p>
+            <p class="font-bold text-sm text-slate-900">Manage customers</p>
+            <p class="text-[11px] text-slate-500">View profile & aktivitas</p>
         </div>
     </a>
 </div>
 <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
     <div class="xl:col-span-8 grid grid-cols-2 md:grid-cols-4 gap-4">
         <?php ?>
-        <?php foreach ($kartu as $k) { ?>
+        <?php foreach ($card as $k) { ?>
             <div class="bg-white rounded-2xl border border-slate-100 p-4 space-y-2">
                 <div class="flex justify-between items-start gap-1">
                     <p class="text-xs text-slate-500"><?php echo $k[0]; ?></p>
@@ -83,22 +83,22 @@ admin_start("Dashboard Admin", "Kelola produk, pesanan, teknisi, dan operasional
             <span class="bg-brand-50 text-brand-600 text-[10px] font-semibold px-3 py-1 rounded-full">Hari ini</span>
         </div>
         <div class="flex justify-between text-xs text-slate-500">
-            <span>Pesanan baru</span>
+            <span>Orders new</span>
             <span class="font-bold text-slate-900"><?php echo $todays_orders; ?></span>
         </div>
         <div class="flex justify-between text-xs text-slate-500">
-            <span>Teknisi tersedia</span>
-            <span class="font-bold text-slate-900"><?php echo $teknisi_ada; ?></span>
+            <span>Technicians available</span>
+            <span class="font-bold text-slate-900"><?php echo $available_technicians; ?></span>
         </div>
         <div class="flex justify-between text-xs text-slate-500">
-            <span>Produk terlaris</span>
+            <span>Products terlaris</span>
             <span class="font-bold text-slate-900">
-                <?php echo $terlaris ? htmlspecialchars($terlaris["product_name"]) : "-"; ?>
+                <?php echo $bestseller ? htmlspecialchars($bestseller["product_name"]) : "-"; ?>
             </span>
         </div>
         <div class="flex justify-between text-xs text-slate-500">
-            <span>Total produk</span>
-            <span class="font-bold text-slate-900"><?php echo $total_produk; ?></span>
+            <span>Total product</span>
+            <span class="font-bold text-slate-900"><?php echo $product_count; ?></span>
         </div>
     </div>
 </div>
@@ -106,34 +106,34 @@ admin_start("Dashboard Admin", "Kelola produk, pesanan, teknisi, dan operasional
     <div class="xl:col-span-8 bg-white rounded-2xl border border-slate-100 p-5">
         <div class="flex justify-between items-start mb-4">
             <div>
-                <h2 class="font-bold text-slate-900">Pesanan terbaru</h2>
-                <p class="text-xs text-slate-500"><?php echo count($daftar_pesanan); ?> pesanan yang memerlukan tindak lanjut</p>
+                <h2 class="font-bold text-slate-900">Orders terbaru</h2>
+                <p class="text-xs text-slate-500"><?php echo count($order_list); ?> orders that memerlukan tindak continue</p>
             </div>
-            <a href="orders.php" class="bg-brand-50 text-brand-600 text-[11px] font-semibold px-3 py-1.5 rounded-full">Lihat semua</a>
+            <a href="orders.php" class="bg-brand-50 text-brand-600 text-[11px] font-semibold px-3 py-1.5 rounded-full">View all</a>
         </div>
         <div class="overflow-x-auto">
             <table class="w-full text-xs">
                 <thead>
                     <tr class="text-left text-slate-500 border-b border-slate-100">
-                        <th class="py-2 font-medium">Pesanan</th>
-                        <th class="py-2 font-medium">Pelanggan</th>
+                        <th class="py-2 font-medium">Orders</th>
+                        <th class="py-2 font-medium">Customers</th>
                         <th class="py-2 font-medium">Status</th>
                         <th class="py-2 font-medium">Total</th>
                     </tr>
                 </thead>
                 <tbody>
-                    <?php if (count($daftar_pesanan) == 0) { ?>
+                    <?php if (count($order_list) == 0) { ?>
                         
                         <tr>
-                            <td colspan="4" class="py-8 text-center text-slate-400">Belum ada pesanan.</td>
+                            <td colspan="4" class="py-8 text-center text-slate-400">Not yet available orders.</td>
                         </tr>
                     <?php } ?>
-                    <?php foreach ($daftar_pesanan as $p) { ?>
+                    <?php foreach ($order_list as $p) { ?>
                         
                         <tr class="border-b border-slate-50 last:border-0">
                             <td class="py-4 font-bold text-slate-900">#<?php echo htmlspecialchars($p["kode"]); ?></td>
                             <td class="py-4">
-                                <p class="font-bold text-slate-900"><?php echo htmlspecialchars($p["pelanggan"]); ?></p>
+                                <p class="font-bold text-slate-900"><?php echo htmlspecialchars($p["customers"]); ?></p>
                                 <p class="text-[11px] text-slate-500"><?php echo htmlspecialchars($p["item"]); ?></p>
                             </td>
                             <td class="py-4">
@@ -150,13 +150,13 @@ admin_start("Dashboard Admin", "Kelola produk, pesanan, teknisi, dan operasional
     </div>
     <div class="xl:col-span-4 bg-white rounded-2xl border border-slate-100 p-5">
         <div class="flex justify-between items-center mb-4">
-            <h2 class="font-bold text-slate-900">Layanan populer</h2>
+            <h2 class="font-bold text-slate-900">Services populer</h2>
             <span class="bg-brand-50 text-brand-600 text-[10px] font-semibold px-3 py-1 rounded-full">
-                <?php echo count($daftar_layanan); ?> layanan
+                <?php echo count($service_list); ?> services
             </span>
         </div>
         <div class="space-y-3">
-            <?php foreach ($daftar_layanan as $l) { ?>
+            <?php foreach ($service_list as $l) { ?>
                 
                 <div class="bg-slate-50 rounded-xl p-3 flex items-center gap-3">
                     <span class="w-9 h-9 bg-brand-50 text-brand-600 rounded-xl flex items-center justify-center shrink-0">
@@ -167,7 +167,7 @@ admin_start("Dashboard Admin", "Kelola produk, pesanan, teknisi, dan operasional
                         <p class="text-[11px] text-slate-500">Mulai <?php echo format_rupiah($l["base_price"]); ?></p>
                     </div>
                     <span class="bg-brand-50 text-brand-600 text-[11px] font-bold px-3 py-1 rounded-full">
-                        <?php echo $l["jumlah"]; ?>
+                        <?php echo $l["count"]; ?>
                     </span>
                 </div>
             <?php } ?>

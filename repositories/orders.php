@@ -1,13 +1,7 @@
 <?php
-/**
- * Query pesanan produk untuk panel admin.
- *
- * Mengambil daftar pesanan, detail satu pesanan, item di dalamnya, serta
- * fungsi update status pesanan dan status pembayaran. Dengan memusatkan query
- * di sini, action admin cukup memanggil fungsi dan view tinggal mencetak data.
- */
+
 function get_orders($conn) {
-    // JOIN users untuk identitas pemesan; LEFT JOIN payments karena pembayaran bisa belum dibuat.
+    
     $sql = "SELECT o.order_id, o.order_date, o.total_amount, o.status, u.full_name, u.email, p.payment_method, p.payment_status
             FROM orders o
             JOIN users u ON o.user_id = u.user_id
@@ -22,7 +16,7 @@ function get_orders($conn) {
 }
 
 function get_order_by_id($conn, $id) {
-    // $id sudah di-cast ke int, jadi aman disisipkan langsung ke WHERE.
+    
     $id = (int)$id;
     $sql = "SELECT o.order_id, o.order_date, o.total_amount, o.status, u.full_name, u.email, u.phone_number, p.payment_method, p.payment_status
             FROM orders o
@@ -34,7 +28,7 @@ function get_order_by_id($conn, $id) {
 }
 
 function get_order_items($conn, $id) {
-    // Ambil item beserta nama produk untuk halaman detail pesanan admin.
+    
     $id = (int)$id;
     $sql = "SELECT oi.quantity, oi.unit_price, p.product_name
             FROM order_items oi
@@ -49,7 +43,7 @@ function get_order_items($conn, $id) {
 }
 
 function update_order_status($conn, $id, $status) {
-    // Prepared statement: status berasal dari form admin dan diperlakukan sebagai string.
+    
     $id = (int)$id;
     $stmt = mysqli_prepare($conn, "UPDATE orders SET status=? WHERE order_id=?");
     mysqli_stmt_bind_param($stmt, "si", $status, $id);
@@ -64,7 +58,7 @@ function update_payment_status($conn, $id, $status) {
     mysqli_stmt_bind_param($stmt, "si", $status, $id);
     $ok = mysqli_stmt_execute($stmt);
     mysqli_stmt_close($stmt);
-    // Saat ditandai Lunas, catat waktu pembayaran; $id sudah di-cast int jadi aman untuk query ini.
+    
     if ($status == "Lunas") {
         mysqli_query($conn, "UPDATE payments SET paid_at = NOW() WHERE order_id = $id");
     }

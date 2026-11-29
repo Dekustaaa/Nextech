@@ -1,24 +1,15 @@
 <?php
-/**
- * header.php — header publik tunggal untuk mainpage, katalog, Nexsearch,
- * keranjang, profil, dan halaman booking teknisi.
- *
- * Kenapa dipisah?
- * - Sebelumnya setiap halaman menyalin markup header sendiri sehingga menu atau
- *   tombol keranjang bisa berbeda. Komponen ini memastikan semua halaman publik
- *   memakai header yang sama persis.
- * - Halaman hanya perlu mengisi $GLOBALS['activeNav'] agar menu aktif tersorot.
- */
+
 
 if (session_status() === PHP_SESSION_NONE) {
-    // Session diperlukan untuk membaca user yang login dan isi keranjang.
+    
     session_start();
 }
 
-// Nilai aktif dikirim oleh halaman (mis. 'home', 'products', 'booking').
+
 $activeNav = $GLOBALS['activeNav'] ?? '';
 
-// Data akun dipakai pada dropdown profil di sisi kanan header.
+
 $login       = isset($_SESSION['user_id']);
 $nama_login  = trim($_SESSION['nama'] ?? '');
 $email_login = trim($_SESSION['email'] ?? '');
@@ -27,7 +18,7 @@ if ($nama_login === '') {
 }
 $inisial_login = $nama_login !== '' ? strtoupper(substr($nama_login, 0, 2)) : 'TH';
 
-// Hitung total item keranjang: produk memakai qty, layanan teknisi dihitung per item.
+
 $cart_count = 0;
 if (!empty($_SESSION['cart']) && is_array($_SESSION['cart'])) {
     foreach ($_SESSION['cart'] as $qty) {
@@ -38,7 +29,7 @@ if (!empty($_SESSION['layanan']) && is_array($_SESSION['layanan'])) {
     $cart_count += count($_SESSION['layanan']);
 }
 
-// Helper kecil agar penulisan class aktif tidak berulang di desktop dan mobile.
+
 $navActive = function ($key) use ($activeNav) {
     return $activeNav === $key ? ' nav-link-active' : '';
 };
@@ -48,13 +39,13 @@ $mobileActive = function ($key) use ($activeNav) {
 ?>
 <header class="site-header">
     <div class="header-inner">
-        <!-- Logo selalu mengarah ke beranda agar konsisten di semua halaman. -->
+        
         <a href="/PWL-SAS/mainpage.php" class="brand" aria-label="Nexatech - Beranda">
             <img src="/PWL-SAS/assets/img/logo.svg" alt="" class="brand-logo" width="34" height="31">
             <span class="brand-text">Nexatech<span>.</span></span>
         </a>
 
-        <!-- Navigasi desktop. Class nav-link-active berasal dari $activeNav halaman. -->
+        
         <nav class="main-nav" aria-label="Navigasi utama">
             <a href="/PWL-SAS/mainpage.php" class="nav-link<?php echo $navActive('home'); ?>">
                 <i data-lucide="house" class="nav-icon"></i>
@@ -74,16 +65,13 @@ $mobileActive = function ($key) use ($activeNav) {
             </a>
         </nav>
 
-        <!-- Aksi kanan: menu mobile, bahasa, tema, keranjang, notifikasi, dan profil. -->
+        
         <div class="header-actions">
             <button type="button" id="mobile-menu-btn" class="icon-btn md:hidden" aria-label="Buka menu" aria-expanded="false">
                 <i data-lucide="menu" class="w-[19px] h-[19px]"></i>
             </button>
 
-            <!--
-                Tombol bahasa dan tema disembunyikan di layar kecil agar header
-                tidak sesak. Keduanya tetap tersedia di dalam menu mobile.
-            -->
+            
             <button type="button" class="lang-btn header-tool" data-lang-toggle aria-label="Ganti bahasa" title="Ganti bahasa">
                 <i data-lucide="languages" class="w-[17px] h-[17px]"></i>
                 <span class="lang-btn-label" data-lang-label data-i18n-skip>ID</span>
@@ -93,7 +81,7 @@ $mobileActive = function ($key) use ($activeNav) {
                 <i data-lucide="sun" class="theme-icon-sun w-[19px] h-[19px]"></i>
             </button>
 
-            <!-- Keranjang menampilkan badge jumlah; angka dibatasi 99+ agar tidak melebar. -->
+            
             <a href="/PWL-SAS/views/cart.php"
                class="icon-btn<?php echo $activeNav === 'cart' ? ' is-active' : ''; ?>"
                title="Keranjang"
@@ -104,7 +92,7 @@ $mobileActive = function ($key) use ($activeNav) {
                 <?php } ?>
             </a>
 
-            <!-- Dropdown notifikasi. Interaksi buka/tutup ditangani assets/js/theme.js. -->
+            
             <div class="relative">
                 <button type="button" id="notif-btn" class="icon-btn" aria-label="Notifikasi" aria-expanded="false">
                     <i data-lucide="bell" class="w-[19px] h-[19px]"></i>
@@ -142,7 +130,7 @@ $mobileActive = function ($key) use ($activeNav) {
 
             <span class="header-divider" aria-hidden="true"></span>
 
-            <!-- Dropdown profil: tampil berbeda untuk user login dan guest. -->
+            
             <div class="relative">
                 <button type="button" id="profile-btn" class="profile-btn" aria-label="Menu akun" aria-expanded="false">
                     <span class="profile-fallback" style="display:grid"><?php echo htmlspecialchars($inisial_login); ?></span>
@@ -170,7 +158,7 @@ $mobileActive = function ($key) use ($activeNav) {
         </div>
     </div>
 
-    <!-- Menu mobile: markup terpisah agar bisa ditampilkan tanpa mengubah nav desktop. -->
+    
     <div id="mobile-menu" class="mobile-menu" hidden>
         <a href="/PWL-SAS/mainpage.php" class="mobile-link<?php echo $mobileActive('home'); ?>"><i data-lucide="house" class="w-4 h-4"></i> Homepage</a>
         <a href="/PWL-SAS/pages/categories/index.php" class="mobile-link<?php echo $mobileActive('products'); ?>"><i data-lucide="layout-grid" class="w-4 h-4"></i> All Product</a>
@@ -186,7 +174,7 @@ $mobileActive = function ($key) use ($activeNav) {
             <a href="/PWL-SAS/views/auth/register.php" class="mobile-link"><i data-lucide="user-plus" class="w-4 h-4"></i> Daftar</a>
         <?php } ?>
 
-        <!-- Preferensi tampilan juga tersedia di menu mobile. -->
+        
         <div class="mobile-tools">
             <button type="button" class="mobile-tool" data-lang-toggle aria-label="Ganti bahasa" title="Ganti bahasa">
                 <i data-lucide="languages" class="w-4 h-4"></i>

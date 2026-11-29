@@ -1,23 +1,15 @@
 <?php
-/**
- * Dashboard admin.
- *
- * Menggabungkan angka ringkasan dari repositories/dashboard.php: total pesanan,
- * pesanan hari ini, pendapatan bulan ini, teknisi tersedia, pelanggan, produk
- * terlaris, daftar pesanan terbaru, dan layanan populer. $kartu menyusun empat
- * kartu statistik agar markup di bawah cukup di-loop. Halaman hanya bisa dibuka
- * admin (require_admin) dan memakai layout admin.
- */
+
 session_start();
 require_once __DIR__ . "/../../config/database.php";
 require_once __DIR__ . "/../../repositories/dashboard.php";
 require_once __DIR__ . "/../../repositories/auth.php";
 require_once __DIR__ . "/../../components/admin/layout_admin.php";
 
-// Semua halaman admin melewati require_admin(); user biasa akan ditolak/diarahkan.
+
 require_admin();
 
-// Kumpulkan seluruh metrik dashboard sekali di awal agar markup tinggal menampilkan.
+
 $total_orders = total_orders($conn);
 $todays_orders = todays_orders($conn);
 $pendapatan = monthly_revenue($conn);
@@ -29,7 +21,7 @@ $terlaris = top_products($conn);
 $daftar_pesanan = latest_orders($conn);
 $daftar_layanan = popular_services($conn);
 
-// Susunan kartu: [judul, label badge, nilai utama, keterangan].
+
 $kartu = [
     ["Total pesanan", "Semua", number_format($total_orders, 0, ",", "."), $todays_orders . " pesanan baru hari ini"],
     ["Pendapatan", "Bulan ini", format_compact($pendapatan), "Omzet bulan ini"],
@@ -40,7 +32,7 @@ $kartu = [
 admin_start("Dashboard Admin", "Kelola produk, pesanan, teknisi, dan operasional bisnis dari satu tempat.", "dashboard.php");
 ?>
 <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-    <!-- Pintasan tindakan cepat ke halaman admin yang paling sering dipakai. -->
+    
     <a href="products.php" class="bg-white rounded-2xl border border-slate-100 p-4 flex items-center gap-3 hover:shadow-sm">
         <span class="w-10 h-10 bg-brand-50 text-brand-600 rounded-xl flex items-center justify-center">
             <i data-lucide="plus" class="w-4 h-4"></i>
@@ -71,7 +63,7 @@ admin_start("Dashboard Admin", "Kelola produk, pesanan, teknisi, dan operasional
 </div>
 <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
     <div class="xl:col-span-8 grid grid-cols-2 md:grid-cols-4 gap-4">
-        <?php // Empat kartu statistik dirender dari array $kartu di atas. ?>
+        <?php ?>
         <?php foreach ($kartu as $k) { ?>
             <div class="bg-white rounded-2xl border border-slate-100 p-4 space-y-2">
                 <div class="flex justify-between items-start gap-1">
@@ -131,13 +123,13 @@ admin_start("Dashboard Admin", "Kelola produk, pesanan, teknisi, dan operasional
                 </thead>
                 <tbody>
                     <?php if (count($daftar_pesanan) == 0) { ?>
-                        <!-- Empty state tabel pesanan terbaru. -->
+                        
                         <tr>
                             <td colspan="4" class="py-8 text-center text-slate-400">Belum ada pesanan.</td>
                         </tr>
                     <?php } ?>
                     <?php foreach ($daftar_pesanan as $p) { ?>
-                        <!-- Satu baris pesanan: kode, pelanggan + item, badge status berwarna, total. -->
+                        
                         <tr class="border-b border-slate-50 last:border-0">
                             <td class="py-4 font-bold text-slate-900">#<?php echo htmlspecialchars($p["kode"]); ?></td>
                             <td class="py-4">
@@ -165,7 +157,7 @@ admin_start("Dashboard Admin", "Kelola produk, pesanan, teknisi, dan operasional
         </div>
         <div class="space-y-3">
             <?php foreach ($daftar_layanan as $l) { ?>
-                <!-- Layanan populer: nama, harga dasar, dan jumlah pemesanan. -->
+                
                 <div class="bg-slate-50 rounded-xl p-3 flex items-center gap-3">
                     <span class="w-9 h-9 bg-brand-50 text-brand-600 rounded-xl flex items-center justify-center shrink-0">
                         <i data-lucide="wrench" class="w-4 h-4"></i>

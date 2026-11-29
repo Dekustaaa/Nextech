@@ -1,20 +1,13 @@
 <?php
-/**
- * Halaman konfirmasi pembayaran berhasil.
- *
- * Menampilkan ringkasan pesanan terakhir dari $_SESSION['pesanan'] (nomor order,
- * tanggal, metode, dan total) yang disiapkan actions/payment.php. Halaman ini
- * adalah langkah terakhir alur checkout; jika session pesanan tidak ada,
- * pengguna dikembalikan ke beranda agar tidak melihat halaman kosong.
- */
+
 session_start();
 require_once __DIR__ . "/../repositories/auth.php";
 require_once __DIR__ . "/../components/landing/layout.php";
 
 require_login();
 
-// Kalau tidak ada data pesanan, balik ke beranda
-// Session ini diisi actions/payment.php setelah pembayaran diproses.
+
+
 if (!isset($_SESSION['pesanan'])) {
     header("Location: ../mainpage.php");
     exit;
@@ -45,7 +38,7 @@ page_start("Pembayaran Berhasil - Nexatech");
         </div>
 
         <div class="px-6 pb-7 sm:px-10">
-            <!-- Ringkasan diambil dari array pesanan di session, bukan query ulang ke database. -->
+            
             <div class="rounded-2xl border border-slate-100 bg-slate-50/70 p-4">
                 <div class="summary-list">
                     <div class="summary-list-row">

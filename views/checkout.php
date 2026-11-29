@@ -1,29 +1,21 @@
 <?php
-/**
- * Halaman checkout pesanan.
- *
- * Merangkum produk dan layanan dari session, menghitung subtotal/total di sisi
- * tampilan, lalu menampilkan form pembayaran. Nomor order sementara dibuat dari
- * tanggal (TH-ymd) dan dikirim bersama total ke actions/payment.php. Pengguna
- * yang belum login diarahkan oleh require_login(), dan keranjang kosong langsung
- * dikembalikan ke cart.php.
- */
+
 session_start();
 require_once __DIR__ . "/../config/database.php";
 require_once __DIR__ . "/../repositories/auth.php";
 require_once __DIR__ . "/../components/landing/layout.php";
 
-// Halaman ini wajib login; require_login() akan redirect ke halaman login bila session user kosong.
+
 require_login();
 
-// Pesan dari actions/payment.php bila hidden input pembayaran tidak valid.
+
 $checkoutError = $_SESSION["checkout_error"] ?? "";
 unset($_SESSION["checkout_error"]);
 
 if (!isset($_SESSION['cart']))    { $_SESSION['cart'] = []; }
 if (!isset($_SESSION['layanan'])) { $_SESSION['layanan'] = []; }
 
-// Keranjang kosong tidak boleh masuk checkout, jadi dikembalikan ke halaman cart.
+
 if (count($_SESSION['cart']) == 0 && count($_SESSION['layanan']) == 0) {
     header("Location: cart.php");
     exit;
@@ -32,8 +24,8 @@ if (count($_SESSION['cart']) == 0 && count($_SESSION['layanan']) == 0) {
 $subtotal    = 0;
 $daftar_item = [];
 
-// ---------- Ambil data PRODUK ----------
-// Daftar item diseragamkan (nama, deskripsi, gambar, qty, subtotal) agar bisa dirender di dua panel sekaligus.
+
+
 foreach ($_SESSION['cart'] as $id => $jumlah) {
     $id = (int)$id;
     $query  = mysqli_query($conn, "SELECT * FROM products WHERE product_id = $id");
@@ -52,8 +44,8 @@ foreach ($_SESSION['cart'] as $id => $jumlah) {
     ];
 }
 
-// ---------- Ambil data LAYANAN ----------
-// Layanan tidak punya kolom gambar, jadi 'gambar' diisi string kosong dan dirender sebagai ikon.
+
+
 foreach ($_SESSION['layanan'] as $id => $jumlah) {
     $id = (int)$id;
     $query   = mysqli_query($conn, "SELECT * FROM services WHERE service_id = $id");
@@ -73,7 +65,7 @@ foreach ($_SESSION['layanan'] as $id => $jumlah) {
 }
 
 $total    = $subtotal;
-// Nomor order sementara untuk tampilan; penyimpanan pesanan sebenarnya dilakukan actions/payment.php.
+
 $no_order = "TH-" . date("ymd");
 
 $activeNav = 'cart';
@@ -83,7 +75,7 @@ page_start("Checkout - Nexatech");
 <div class="page-wrap page-wrap-narrow">
 
     <?php if ($checkoutError != "") { ?>
-    <!-- Pesan validasi pembayaran ditampilkan sekali setelah redirect dari action. -->
+    
     <div class="th-alert th-alert-danger mb-4" role="alert">
         <i data-lucide="alert-circle" class="w-4 h-4 shrink-0"></i>
         <span><?php echo htmlspecialchars($checkoutError); ?></span>
@@ -105,7 +97,7 @@ page_start("Checkout - Nexatech");
 
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
 
-        <!-- ================= KIRI: RINGKASAN BELANJA ================= -->
+        
         <section class="lg:col-span-7 th-card th-card-pad" aria-labelledby="items-title">
             <div class="th-card-head">
                 <div>
@@ -119,12 +111,12 @@ page_start("Checkout - Nexatech");
                 <?php foreach ($daftar_item as $item) { ?>
                     <div class="flex items-center gap-3.5 py-3.5 first:pt-0 last:pb-0">
                         <?php if ($item['gambar'] != '') { ?>
-                            <!-- Produk memakai thumbnail gambar asli. -->
+                            
                             <div class="cart-thumb !h-16 !w-16">
                                 <img src="<?php echo htmlspecialchars($item['gambar']); ?>" alt="<?php echo htmlspecialchars($item['nama']); ?>">
                             </div>
                         <?php } else { ?>
-                            <!-- Layanan tanpa gambar ditampilkan sebagai ikon, bukan img kosong. -->
+                            
                             <div class="cart-service-icon !h-16 !w-16">
                                 <i data-lucide="wrench" class="w-5 h-5"></i>
                             </div>
@@ -159,8 +151,8 @@ page_start("Checkout - Nexatech");
             </div>
         </section>
 
-        <!-- ================= KANAN: FORM PEMBAYARAN ================= -->
-        <!-- no_order dan total ikut dikirim sebagai hidden input; action tetap harus memvalidasi ulang. -->
+        
+        
         <form action="../actions/payment.php" method="POST"
               class="lg:col-span-5 th-card th-card-pad lg:sticky lg:top-24">
             <input type="hidden" name="no_order" value="<?php echo htmlspecialchars($no_order); ?>">
@@ -182,7 +174,7 @@ page_start("Checkout - Nexatech");
                                 <img src="<?php echo htmlspecialchars($item['gambar']); ?>" alt="<?php echo htmlspecialchars($item['nama']); ?>">
                             </div>
                         <?php } else { ?>
-                            <!-- Versi ringkas untuk daftar item di panel pembayaran. -->
+                            
                             <div class="cart-service-icon !h-10 !w-10 !rounded-lg">
                                 <i data-lucide="wrench" class="w-4 h-4"></i>
                             </div>
@@ -210,13 +202,13 @@ page_start("Checkout - Nexatech");
             </div>
 
             <div class="mt-4">
-                <!-- Metode hanya disimpan sebagai pilihan pengguna; tidak ada integrasi payment gateway di sini. -->
+                
                 <label for="metode" class="th-label">
                     <i data-lucide="wallet"></i>
                     Metode pembayaran
                 </label>
                 <select name="metode" id="metode" class="th-select">
-                    <!-- value tetap Bahasa Indonesia agar validasi server tidak berubah saat UI diterjemahkan. -->
+                    
                     <option value="Kartu kredit">Kartu kredit</option>
                     <option value="Transfer bank">Transfer bank</option>
                     <option value="E-wallet">E-wallet</option>
@@ -233,7 +225,7 @@ page_start("Checkout - Nexatech");
                 Bayar sekarang
             </button>
 
-            <!-- Batal membayar: kembali ke keranjang tanpa menghapus isi session. -->
+            
             <a href="cart.php" class="th-btn th-btn-outline th-btn-full mt-2">
                 <i data-lucide="arrow-left" class="w-4 h-4"></i>
                 Kembali ke keranjang

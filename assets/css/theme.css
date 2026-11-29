@@ -1,17 +1,3 @@
-/* ==================================================================
-   Nexatech - Shared Theme
-   Dipakai oleh seluruh halaman non-admin (mainpage, katalog, Nexsearch,
-   keranjang, profil, auth, dan booking teknisi).
-   --------------------------------------------------------------
-   Kenapa dipusatkan di /assets/css?
-   - Warna, font, header, footer, tombol, form, dan kartu produk harus sama
-     di semua halaman publik.
-   - Halaman yang butuh style tambahan memuat CSS khusus setelah file ini
-     (contoh: technician.css untuk halaman booking).
-   - Header dan footer di file ini dipakai oleh components/landing/header.php
-     dan footer.php, sehingga markup + tampilan selalu sinkron.
- * ================================================================== */
-
 :root {
     --brand-50: #eff6ff;
     --brand-100: #dbeafe;
@@ -66,12 +52,6 @@ img {
     background: rgba(37, 99, 235, 0.18);
 }
 
-/* ------------------------------------------------------------------
-   HEADER
-   Style ini dipakai components/landing/header.php di semua halaman publik.
-   Jangan menduplikasi aturan header di CSS halaman; cukup override bila
-   benar-benar perlu.
- * ------------------------------------------------------------------ */
 .site-header {
     position: sticky;
     top: 0;
@@ -215,11 +195,6 @@ img {
     color: var(--brand-600);
 }
 
-/*
- * Tombol bahasa dibuat lebih ringkas dari icon-btn karena menampilkan kode
- * bahasa (ID/EN) di samping ikon. Tombol ini disembunyikan di mobile dan
- * dipindahkan ke menu mobile agar header tidak melebar.
- */
 .lang-btn {
     display: inline-flex;
     align-items: center;
@@ -247,10 +222,6 @@ img {
     text-align: center;
 }
 
-/*
- * Ikon matahari/bulan memakai class yang sama pada desktop dan menu mobile.
- * Lucide menyalin class dari <i> ke <svg>, jadi aturan ini tetap bekerja.
- */
 .theme-icon-sun {
     display: none;
 }
@@ -471,7 +442,6 @@ html.dark .theme-icon-sun {
     color: var(--brand-700);
 }
 
-/* Kontrol bahasa dan tema di bagian bawah menu mobile. */
 .mobile-tools {
     margin-top: 6px;
     padding-top: 6px;
@@ -507,9 +477,6 @@ html.dark .theme-icon-sun {
     letter-spacing: 0.04em;
 }
 
-/* ------------------------------------------------------------------
-   PAGE LAYOUT
- * ------------------------------------------------------------------ */
 .page-wrap {
     width: 100%;
     max-width: 1400px;
@@ -621,9 +588,6 @@ html.dark .theme-icon-sun {
     height: 30px;
 }
 
-/* ------------------------------------------------------------------
-   CARDS & TYPOGRAPHY
- * ------------------------------------------------------------------ */
 .th-card {
     background: #fff;
     border: 1px solid var(--line);
@@ -680,9 +644,6 @@ html.dark .theme-icon-sun {
     margin: 14px 0;
 }
 
-/* ------------------------------------------------------------------
-   BUTTONS
- * ------------------------------------------------------------------ */
 .th-btn {
     display: inline-flex;
     align-items: center;
@@ -783,9 +744,6 @@ html.dark .theme-icon-sun {
     box-shadow: none;
 }
 
-/* ------------------------------------------------------------------
-   FORM
- * ------------------------------------------------------------------ */
 .th-label {
     display: flex;
     align-items: center;
@@ -863,9 +821,6 @@ html.dark .theme-icon-sun {
     grid-column: 1 / -1;
 }
 
-/* ------------------------------------------------------------------
-   BADGES & ALERTS
- * ------------------------------------------------------------------ */
 .th-badge {
     display: inline-flex;
     align-items: center;
@@ -932,9 +887,6 @@ html.dark .theme-icon-sun {
     color: #1d4ed8;
 }
 
-/* ------------------------------------------------------------------
-   PRODUCT CARD
- * ------------------------------------------------------------------ */
 .product-card {
     display: flex;
     flex-direction: column;
@@ -1018,9 +970,6 @@ html.dark .theme-icon-sun {
     border-top: 1px solid #eef3fa;
 }
 
-/* ------------------------------------------------------------------
-   AUTH
- * ------------------------------------------------------------------ */
 .auth-shell {
     max-width: 1040px;
     margin: 0 auto;
@@ -1213,9 +1162,6 @@ html.dark .theme-icon-sun {
     color: var(--brand-600);
 }
 
-/* ------------------------------------------------------------------
-   CART
- * ------------------------------------------------------------------ */
 .cart-item {
     display: flex;
     align-items: center;
@@ -1331,9 +1277,6 @@ html.dark .theme-icon-sun {
     letter-spacing: -0.03em;
 }
 
-/* ------------------------------------------------------------------
-   EMPTY STATE
- * ------------------------------------------------------------------ */
 .empty-state {
     display: flex;
     flex-direction: column;
@@ -1372,9 +1315,6 @@ html.dark .theme-icon-sun {
     line-height: 1.55;
 }
 
-/* ------------------------------------------------------------------
-   TOAST
- * ------------------------------------------------------------------ */
 .toast {
     position: fixed;
     left: 50%;
@@ -1424,12 +1364,6 @@ html.dark .theme-icon-sun {
     color: #dc2626;
 }
 
-/* ------------------------------------------------------------------
-   FOOTER
-   Dipakai components/landing/footer.php. Margin-top:auto bekerja karena
-   <body> memakai flex column dari layout.php, sehingga footer terdorong
-   ke bawah saat konten halaman pendek.
- * ------------------------------------------------------------------ */
 .site-footer {
     margin-top: auto;
     border-top: 1px solid #dce8f6;
@@ -1496,9 +1430,6 @@ html.dark .theme-icon-sun {
     color: var(--brand-600);
 }
 
-/* ------------------------------------------------------------------
-   ANIMATION
- * ------------------------------------------------------------------ */
 .reveal {
     animation: reveal-up 0.55s cubic-bezier(0.22, 0.9, 0.3, 1) both;
 }
@@ -1516,9 +1447,6 @@ body.modal-open {
     overflow: hidden;
 }
 
-/* ------------------------------------------------------------------
-   RESPONSIVE
- * ------------------------------------------------------------------ */
 @media (max-width: 1023px) {
     .main-nav {
         display: none;
@@ -1528,7 +1456,6 @@ body.modal-open {
         display: grid !important;
     }
 
-    /* Di layar kecil, preferensi tampilan ada di menu mobile. */
     .header-tool {
         display: none !important;
     }
@@ -1680,9 +1607,6 @@ body.modal-open {
     }
 }
 
-/* ------------------------------------------------------------------
-   HOMEPAGE
- * ------------------------------------------------------------------ */
 .home-hero {
     position: relative;
     display: grid;
@@ -2002,9 +1926,6 @@ body.modal-open {
     height: 19px;
 }
 
-/* ------------------------------------------------------------------
-   CATALOG / BRAND
- * ------------------------------------------------------------------ */
 .catalog-categories {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -2334,7 +2255,6 @@ body.modal-open {
     }
 }
 
-/* Catalog responsive overrides must come after the base rules. */
 @media (max-width: 1023px) {
     .catalog-categories {
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -2385,16 +2305,6 @@ body.modal-open {
     }
 }
 
-/* ==================================================================
-   DARK MODE PUBLIK
-   ------------------------------------------------------------------
-   Kenapa memakai override, bukan menambah class dark: di setiap elemen?
-   - Markup halaman publik cukup banyak dan memakai campuran komponen
-     theme.css + utility Tailwind. Override terpusat menjaga markup tetap
-     bersih dan memastikan halaman lama ikut berubah tanpa diedit satu per satu.
-   - Warna diambil dari palet navy yang sama dengan panel admin agar brand
-     Nexatech tetap terasa konsisten.
- * ================================================================== */
 html.dark {
     color-scheme: dark;
 }
@@ -2416,7 +2326,6 @@ html.dark ::selection {
     background: rgba(96, 165, 250, 0.28);
 }
 
-/* Header dan dropdown */
 html.dark .site-header {
     background: rgba(9, 17, 30, 0.96);
     border-bottom-color: #1e2d44;
@@ -2555,7 +2464,6 @@ html.dark .mobile-tool-value {
     color: #7db0f8;
 }
 
-/* Footer */
 html.dark .site-footer {
     border-top-color: #1e2d44;
     background: rgba(10, 18, 31, 0.72);
@@ -2574,7 +2482,6 @@ html.dark .footer-links a:hover {
     color: #bfdbfe;
 }
 
-/* Hero halaman dan beranda */
 html.dark .page-hero {
     border-color: #1e3552;
     background: linear-gradient(112deg, #0f1f36 0%, #11253f 45%, #142c4a 100%);
@@ -2690,7 +2597,6 @@ html.dark .home-search-icon {
     color: #7f93ac;
 }
 
-/* Kartu kategori, katalog, dan brand */
 html.dark .category-card,
 html.dark .catalog-category,
 html.dark .brand-card {
@@ -2739,7 +2645,6 @@ html.dark .brand-check {
     color: #7db0f8;
 }
 
-/* Kartu produk, kartu umum, dan form */
 html.dark .product-card,
 html.dark .th-card,
 html.dark .cart-item,
@@ -2879,7 +2784,6 @@ html.dark .th-alert-info {
     color: #93c5fd;
 }
 
-/* Auth, keranjang, dan ringkasan */
 html.dark .auth-visual {
     background: linear-gradient(145deg, #0c1b3a 0%, #142d69 38%, #1d4ed8 72%, #2563eb 100%);
 }
@@ -2951,7 +2855,6 @@ html.dark .toast.is-error .toast-icon {
     color: #fca5a5;
 }
 
-/* Utility Tailwind yang paling sering dipakai halaman publik. */
 html.dark .bg-white {
     background-color: #101b2d !important;
 }

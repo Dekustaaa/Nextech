@@ -1,20 +1,13 @@
 <?php
-/**
- * Halaman pendaftaran akun pengguna baru.
- *
- * Memakai layout landing dan hanya memuat flash message "auth_pesan" dari
- * session untuk menampilkan error validasi dari actions/register.php.
- * Form mengirim nama, email, dan password; proses pembuatan akun sekaligus
- * redirect setelah berhasil ditangani oleh action tersebut.
- */
+
 session_start();
 require_once __DIR__ . "/../../components/landing/layout.php";
 
-// Pesan error pendaftaran hanya ditampilkan sekali setelah redirect dari action.
+
 $pesan = $_SESSION["auth_pesan"] ?? "";
 unset($_SESSION["auth_pesan"]);
 
-// Halaman auth tidak menyorot menu navigasi tertentu di layout landing.
+
 $activeNav = '';
 page_start("Daftar - Nexatech");
 ?>
@@ -63,7 +56,7 @@ page_start("Daftar - Nexatech");
                 <h2 class="auth-title">Buat akun baru</h2>
                 <p class="auth-subtitle">Daftar gratis dan mulai gunakan semua layanan Nexatech.</p>
 
-                <?php // Pesan error validasi pendaftaran dari actions/register.php, ditampilkan sekali. ?>
+                <?php ?>
                 <?php if ($pesan != "") { ?>
                     <div class="th-alert th-alert-danger mb-4" role="alert">
                         <i data-lucide="alert-circle" class="w-4 h-4 shrink-0"></i>
@@ -71,7 +64,7 @@ page_start("Daftar - Nexatech");
                     </div>
                 <?php } ?>
 
-                <!-- Form pendaftaran: akun baru diproses dan langsung diarahkan oleh actions/register.php. -->
+                
                 <form action="/PWL-SAS/actions/register.php" method="POST" class="space-y-3.5">
                     <div>
                         <label for="nama" class="th-label"><i data-lucide="user-round"></i> Nama lengkap</label>

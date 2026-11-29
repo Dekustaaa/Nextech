@@ -6,15 +6,15 @@ require_once __DIR__ . "/../validations.php";
 
 $email = input_text($_POST, "email");
 $password = (string)($_POST["password"] ?? "");
-$asal = input_text($_POST, "asal");
-if ($asal === "") {
-    $asal = "user";
+$origin = input_text($_POST, "origin");
+if ($origin === "") {
+    $origin = "user";
 }
 
 $error = validate_login($_POST);
 if ($error !== null) {
-    $_SESSION["auth_pesan"] = $error;
-    if ($asal == "admin") {
+    $_SESSION["auth_message"] = $error;
+    if ($origin == "admin") {
         header("Location: /PWL-SAS/views/admin/login.php");
     } else {
         header("Location: /PWL-SAS/views/auth/login.php");
@@ -25,8 +25,8 @@ if ($error !== null) {
 $user = get_user_by_email($conn, $email);
 
 if (!$user || $user["password_hash"] != $password) {
-    $_SESSION["auth_pesan"] = "Email atau password salah.";
-    if ($asal == "admin") {
+    $_SESSION["auth_message"] = "Email atau password salah.";
+    if ($origin == "admin") {
         header("Location: /PWL-SAS/views/admin/login.php");
     } else {
         header("Location: /PWL-SAS/views/auth/login.php");
@@ -34,15 +34,15 @@ if (!$user || $user["password_hash"] != $password) {
     exit;
 }
 
-if ($asal == "admin" && $user["role_id"] != 1) {
-    $_SESSION["auth_pesan"] = "Akun ini bukan admin.";
+if ($origin == "admin" && $user["role_id"] != 1) {
+    $_SESSION["auth_message"] = "Account ini bukan admin.";
     header("Location: /PWL-SAS/views/admin/login.php");
     exit;
 }
 
 $_SESSION["user_id"] = $user["user_id"];
 $_SESSION["role_id"] = $user["role_id"];
-$_SESSION["nama"] = $user["full_name"];
+$_SESSION["name"] = $user["full_name"];
 $_SESSION["email"] = $user["email"];
 session_regenerate_id(true);
 

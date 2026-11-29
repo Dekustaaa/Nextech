@@ -11,10 +11,10 @@ function get_user_by_email($conn, $email) {
     return $row;
 }
 
-function register_user($conn, $nama, $email, $password) {
+function register_user($conn, $name, $email, $password) {
     
     $stmt = mysqli_prepare($conn, "INSERT INTO users (role_id, full_name, email, password_hash) VALUES (2, ?, ?, ?)");
-    mysqli_stmt_bind_param($stmt, "sss", $nama, $email, $password);
+    mysqli_stmt_bind_param($stmt, "sss", $name, $email, $password);
     $ok = mysqli_stmt_execute($stmt);
     $id = mysqli_insert_id($conn);
     mysqli_stmt_close($stmt);
@@ -34,15 +34,15 @@ function get_user_by_id($conn, $id) {
     return mysqli_fetch_assoc($query);
 }
 
-function update_account($conn, $id, $nama, $email, $telepon, $password) {
+function update_account($conn, $id, $name, $email, $phone, $password) {
     $id = (int)$id;
     
     if ($password != "") {
         $stmt = mysqli_prepare($conn, "UPDATE users SET full_name=?, email=?, phone_number=?, password_hash=? WHERE user_id=?");
-        mysqli_stmt_bind_param($stmt, "ssssi", $nama, $email, $telepon, $password, $id);
+        mysqli_stmt_bind_param($stmt, "ssssi", $name, $email, $phone, $password, $id);
     } else {
         $stmt = mysqli_prepare($conn, "UPDATE users SET full_name=?, email=?, phone_number=? WHERE user_id=?");
-        mysqli_stmt_bind_param($stmt, "sssi", $nama, $email, $telepon, $id);
+        mysqli_stmt_bind_param($stmt, "sssi", $name, $email, $phone, $id);
     }
     $ok = mysqli_stmt_execute($stmt);
     mysqli_stmt_close($stmt);
@@ -62,7 +62,7 @@ function require_login() {
     
     if (!isset($_SESSION["user_id"])) {
         
-        $_SESSION["auth_pesan"] = "Silakan login dulu untuk mengakses halaman ini.";
+        $_SESSION["auth_message"] = "Silakan login dulu for mengakses page ini.";
         header("Location: /PWL-SAS/views/auth/login.php");
         exit;
     }

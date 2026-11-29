@@ -3,8 +3,8 @@
 session_start();
 
 
-$pesan = $_SESSION["auth_pesan"] ?? "";
-unset($_SESSION["auth_pesan"]);
+$message = $_SESSION["auth_message"] ?? "";
+unset($_SESSION["auth_message"]);
 ?>
 <!DOCTYPE html>
 <html lang="id">
@@ -52,22 +52,22 @@ unset($_SESSION["auth_pesan"]);
                     <i data-lucide="shield-check"></i>
                     Admin Panel
                 </span>
-                <h1>Kelola toko dalam satu dashboard.</h1>
-                <p>Pantau pesanan, produk, booking teknisi, dan pelanggan Nexatech dengan tampilan yang rapi dan terintegrasi.</p>
+                <h1>Manage store in satu dashboard.</h1>
+                <p>Pantau orders, product, booking technicians, and customers Nexatech with display that rapi and integrated.</p>
             </div>
 
             <div class="admin-login-points">
                 <span class="admin-login-point">
                     <i data-lucide="check-circle-2"></i>
-                    Produk & kategori terpusat
+                    Products & category terpusat
                 </span>
                 <span class="admin-login-point">
                     <i data-lucide="check-circle-2"></i>
-                    Pesanan dan booking real-time
+                    Orders and booking real-time
                 </span>
                 <span class="admin-login-point">
                     <i data-lucide="check-circle-2"></i>
-                    Data pelanggan lebih terukur
+                    Data customers lebih terukur
                 </span>
             </div>
         </aside>
@@ -76,21 +76,21 @@ unset($_SESSION["auth_pesan"]);
         <main class="admin-login-form">
             
             <div class="admin-login-form-head">
-                <p>Selamat datang kembali</p>
+                <p>Selamat datang back</p>
                 <h2>Login Admin</h2>
-                <span>Masuk dengan akun admin untuk melanjutkan ke dashboard.</span>
+                <span>Sign in with account admin for melanjutkan ke dashboard.</span>
             </div>
 
             <?php ?>
-            <?php if ($pesan != "") { ?>
+            <?php if ($message != "") { ?>
                 <div class="admin-login-alert" role="alert">
-                    <?php echo htmlspecialchars($pesan); ?>
+                    <?php echo htmlspecialchars($message); ?>
                 </div>
             <?php } ?>
 
             
             <form action="/PWL-SAS/actions/login.php" method="POST">
-                <input type="hidden" name="asal" value="admin">
+                <input type="hidden" name="origin" value="admin">
 
                 <div class="admin-login-field">
                     <label for="admin-email">Email admin</label>
@@ -104,13 +104,13 @@ unset($_SESSION["auth_pesan"]);
                     <label for="admin-password">Password</label>
                     <div class="admin-login-input-wrap">
                         <i data-lucide="lock-keyhole"></i>
-                        <input id="admin-password" type="password" name="password" required autocomplete="current-password" placeholder="Masukkan password">
+                        <input id="admin-password" type="password" name="password" required autocomplete="current-password" placeholder="Enter password">
                     </div>
                 </div>
 
                 <button type="submit" class="admin-login-submit">
                     <i data-lucide="log-in"></i>
-                    Masuk dashboard
+                    Sign in dashboard
                 </button>
             </form>
 

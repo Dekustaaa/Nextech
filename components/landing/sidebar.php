@@ -3,9 +3,9 @@
 $currentPage = basename($_SERVER['SCRIPT_NAME']);
 $menuItems = [
   ['href' => 'dashboard.php', 'label' => 'Dashboard'],
-  ['href' => 'products.php', 'label' => 'Produk'],
-  ['href' => 'technician_booking.php', 'label' => 'Booking Teknisi'],
-  ['href' => 'payment.php', 'label' => 'Pembayaran'],
+  ['href' => 'products.php', 'label' => 'Products'],
+  ['href' => 'technician_booking.php', 'label' => 'Booking Technicians'],
+  ['href' => 'payment.php', 'label' => 'Payment'],
   ['href' => 'logout.php', 'label' => 'Logout']
 ];
 ?>

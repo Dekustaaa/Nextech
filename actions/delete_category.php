@@ -10,7 +10,7 @@ require_admin();
 $id = input_number($_GET, "id");
 if (validate_id($id)) {
     delete_category($conn, $id);
-    $_SESSION["admin_pesan"] = "Kategori berhasil dihapus.";
+    $_SESSION["admin_message"] = "Categories berhasil dihapus.";
 }
 
 header("Location: /PWL-SAS/views/admin/categories.php");

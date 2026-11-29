@@ -13,15 +13,15 @@ require_once __DIR__ . "/repositories/brands.php";
 require_once __DIR__ . "/repositories/ratings.php";
 require_once __DIR__ . "/components/landing/layout.php";
 
-$pesan = "";
+$message = "";
 
 
-if (isset($_POST['hapus'])) {
+if (isset($_POST['delete'])) {
     $id = (int)$_POST['id'];
     if ($id > 0 && delete_product($conn, $id)) {
-        $pesan = "Data berhasil dihapus";
+        $message = "Data berhasil dihapus";
     } else {
-        $pesan = "Gagal hapus";
+        $message = "Failed delete";
     }
     header("Location: /PWL-SAS/mainpage.php");
     exit;
@@ -34,19 +34,19 @@ if ($keyword !== '') {
     $products = get_products_by_keyword($conn, $keyword);
 }
 $categories = get_categories_with_brands($conn);
-$rating_produk = get_all_ratings($conn);
+$product_ratings = get_all_ratings($conn);
 
 
 $activeNav = 'home';
-$pageTitle = "Nexatech - Solusi Teknologi & Layanan Teknisi";
+$pageTitle = "Nexatech - Solusi Teknologi & Services Technicians";
 page_start($pageTitle);
 ?>
 <div class="page-wrap">
 
-    <?php if ($pesan != "") { ?>
+    <?php if ($message != "") { ?>
         <div class="th-alert th-alert-success mb-4" role="status">
             <i data-lucide="check-circle-2" class="w-4 h-4 shrink-0"></i>
-            <span><?php echo htmlspecialchars($pesan); ?></span>
+            <span><?php echo htmlspecialchars($message); ?></span>
         </div>
     <?php } ?>
 
@@ -59,37 +59,37 @@ page_start($pageTitle);
             </span>
 
             <h1 id="home-title" class="home-title">
-                Solusi teknologi lengkap untuk <span>bisnis dan rumahan</span>
+                Solusi teknologi full for <span>bisnis and rumahan</span>
             </h1>
 
             <p class="home-copy">
-                Beli produk teknologi, pesan jasa teknisi, dan kelola kebutuhan perangkat Anda
-                dari satu tempat yang cepat, rapi, dan mudah dipahami.
+                Buy product teknologi, order service technicians, and manage needs devices You
+                dari satu tempat that cepat, rapi, and mudah dipahami.
             </p>
 
             <div class="home-actions">
-                <a href="#produk" class="th-btn th-btn-primary">
+                <a href="#products" class="th-btn th-btn-primary">
                     Belanja sekarang
                     <i data-lucide="arrow-right" class="w-4 h-4"></i>
                 </a>
                 <a href="/PWL-SAS/pages/technician/" class="th-btn th-btn-outline">
                     <i data-lucide="wrench" class="w-4 h-4"></i>
-                    Pesan teknisi
+                    Order technicians
                 </a>
             </div>
 
             <div class="home-trust">
                 <span class="home-trust-item">
                     <i data-lucide="shield-check"></i>
-                    Garansi resmi
+                    Warranty official
                 </span>
                 <span class="home-trust-item">
                     <i data-lucide="headphones"></i>
-                    Layanan 24/7
+                    Services 24/7
                 </span>
                 <span class="home-trust-item">
                     <i data-lucide="badge-check"></i>
-                    Teknisi terverifikasi
+                    Technicians terverifikasi
                 </span>
             </div>
         </div>
@@ -107,14 +107,14 @@ page_start($pageTitle);
                 <span class="home-float-icon"><i data-lucide="star" class="w-4 h-4 fill-amber-400 text-amber-400"></i></span>
                 <div>
                     <strong>4.9 / 5.0</strong>
-                    <span>Rating pelanggan</span>
+                    <span>Rating customers</span>
                 </div>
             </div>
 
             <div class="home-float home-float-bottom">
                 <span class="home-float-icon"><i data-lucide="user-round-check" class="w-4 h-4"></i></span>
                 <div>
-                    <strong>Teknisi siap membantu</strong>
+                    <strong>Technicians siap membantu</strong>
                     <span>Online hari ini</span>
                 </div>
             </div>
@@ -122,14 +122,14 @@ page_start($pageTitle);
     </section>
 
     
-    <section class="home-section" id="kategori" aria-labelledby="kategori-title">
+    <section class="home-section" id="category" aria-labelledby="category-title">
         <div class="home-section-head">
             <div>
-                <h2 id="kategori-title" class="th-section-title">Kategori produk &amp; layanan</h2>
-                <p class="th-section-sub">Pilih kategori, lalu jelajahi brand yang tersedia di dalamnya.</p>
+                <h2 id="category-title" class="th-section-title">Categories product &amp; services</h2>
+                <p class="th-section-sub">Choose category, lalu jelajahi brand that available in dalamnya.</p>
             </div>
             <a href="/PWL-SAS/pages/categories/index.php" class="th-btn th-btn-ghost th-btn-sm">
-                Lihat semua kategori
+                View all category
                 <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
             </a>
         </div>
@@ -137,7 +137,7 @@ page_start($pageTitle);
         
         <div class="home-category-grid grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-3.5">
             <?php foreach ($categories as $cat) { ?>
-                <a href="/PWL-SAS/pages/categories/index.php?kategori=<?php echo (int)$cat['category_id']; ?>" class="category-card">
+                <a href="/PWL-SAS/pages/categories/index.php?category=<?php echo (int)$cat['category_id']; ?>" class="category-card">
                     <div class="category-card-top">
                         <span class="category-icon">
                             <i data-lucide="<?php echo htmlspecialchars($cat['image'] ?: 'cpu'); ?>"></i>
@@ -163,44 +163,44 @@ page_start($pageTitle);
     </section>
 
     
-    <section class="home-section" id="produk" aria-labelledby="produk-title">
+    <section class="home-section" id="products" aria-labelledby="products-title">
         <div class="home-section-head">
             <div>
-                <h2 id="produk-title" class="th-section-title">
-                    <?php echo $keyword !== '' ? 'Hasil pencarian' : 'Produk populer'; ?>
+                <h2 id="product-title" class="th-section-title">
+                    <?php echo $keyword !== '' ? 'Hasil search' : 'Products populer'; ?>
                 </h2>
                 <p class="th-section-sub">
                     <?php if ($keyword !== '') { ?>
-                        <?php echo count($products); ?> hasil untuk "<span class="font-semibold text-slate-700"><?php echo htmlspecialchars($keyword); ?></span>"
-                        <a href="/PWL-SAS/mainpage.php#produk" class="ml-1 font-semibold text-brand-600 hover:underline">Reset</a>
+                        <?php echo count($products); ?> hasil for "<span class="font-semibold text-slate-700"><?php echo htmlspecialchars($keyword); ?></span>"
+                        <a href="/PWL-SAS/mainpage.php#products" class="ml-1 font-semibold text-brand-600 hover:underline">Reset</a>
                     <?php } else { ?>
-                        Rekomendasi perangkat untuk kerja, belajar, dan kreativitas.
+                        Recommendations devices for kerja, belajar, and kreativitas.
                     <?php } ?>
                 </p>
             </div>
 
-            <form action="/PWL-SAS/mainpage.php#produk" method="GET" class="home-search" role="search">
+            <form action="/PWL-SAS/mainpage.php#products" method="GET" class="home-search" role="search">
                 <span class="home-search-icon"><i data-lucide="search" class="w-4 h-4"></i></span>
-                <input type="search" name="q" value="<?php echo htmlspecialchars($keyword); ?>" placeholder="Cari laptop, mouse, aksesori...">
-                <button type="submit" class="th-btn th-btn-primary">Cari</button>
+                <input type="search" name="q" value="<?php echo htmlspecialchars($keyword); ?>" placeholder="Search laptop, mouse, aksesori...">
+                <button type="submit" class="th-btn th-btn-primary">Search</button>
             </form>
         </div>
 
         <?php if (empty($products)) { ?>
             <div class="empty-state">
                 <span class="empty-state-icon"><i data-lucide="search-x" class="w-5 h-5"></i></span>
-                <h3 class="empty-state-title">Produk tidak ditemukan</h3>
+                <h3 class="empty-state-title">Products no found</h3>
                 <p class="empty-state-copy">Coba kata kunci lain, misalnya "laptop" atau "mouse".</p>
-                <a href="/PWL-SAS/mainpage.php#produk" class="th-btn th-btn-outline th-btn-sm mt-2">Lihat semua produk</a>
+                <a href="/PWL-SAS/mainpage.php#products" class="th-btn th-btn-outline th-btn-sm mt-2">View all product</a>
             </div>
         <?php } else { ?>
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 <?php foreach ($products as $row) { ?>
                     <?php
                     
-                    $r = $rating_produk[$row['product_id']] ?? null;
-                    $rata = $r ? round((float)$r['rata_rata'], 1) : 0;
-                    $jumlah_rating = $r ? (int)$r['jumlah'] : 0;
+                    $r = $product_ratings[$row['product_id']] ?? null;
+                    $average = $r ? round((float)$r['average_rating'], 1) : 0;
+                    $rating_count = $r ? (int)$r['count'] : 0;
                     ?>
                     <article class="product-card">
                         <div>
@@ -213,8 +213,8 @@ page_start($pageTitle);
                             <span class="product-category">
                                 <i data-lucide="tag" class="w-3 h-3"></i>
                                 <?php
-                                $label_produk = trim(($row['brand_name'] ?? '') . ' · ' . ($row['category_name'] ?? ''), ' ·');
-                                echo htmlspecialchars($label_produk !== '' ? $label_produk : 'Produk');
+                                $product_label = trim(($row['brand_name'] ?? '') . ' · ' . ($row['category_name'] ?? ''), ' ·');
+                                echo htmlspecialchars($product_label !== '' ? $product_label : 'Products');
                                 ?>
                             </span>
 
@@ -223,10 +223,10 @@ page_start($pageTitle);
 
                             <div class="mt-2 flex items-center gap-1">
                                 <?php for ($i = 1; $i <= 5; $i++) { ?>
-                                    <i data-lucide="star" class="w-3 h-3 <?php echo $i <= round($rata) ? 'text-amber-400 fill-amber-400' : 'text-slate-300'; ?>"></i>
+                                    <i data-lucide="star" class="w-3 h-3 <?php echo $i <= round($average) ? 'text-amber-400 fill-amber-400' : 'text-slate-300'; ?>"></i>
                                 <?php } ?>
                                 <span class="ml-1 text-[10px] text-slate-500">
-                                    <?php echo $jumlah_rating > 0 ? number_format($rata, 1, ',', '.') . ' (' . $jumlah_rating . ')' : 'Belum ada rating'; ?>
+                                    <?php echo $rating_count > 0 ? number_format($average, 1, ',', '.') . ' (' . $rating_count . ')' : 'Not yet available rating'; ?>
                                 </span>
                             </div>
                         </div>
@@ -234,17 +234,17 @@ page_start($pageTitle);
                         <div class="product-footer">
                             <div class="flex items-center justify-between gap-2">
                                 <span class="product-price">Rp <?php echo number_format($row['price'], 0, ',', '.'); ?></span>
-                                <span class="th-badge th-badge-green">Stok tersedia</span>
+                                <span class="th-badge th-badge-green">Stock available</span>
                             </div>
 
                             <div class="grid grid-cols-2 gap-2 mt-3">
                                 <a href="/PWL-SAS/views/products/laptop.php?id=<?php echo (int)$row['product_id']; ?>" class="th-btn th-btn-outline th-btn-sm">
                                     <i data-lucide="eye" class="w-3.5 h-3.5"></i>
-                                    Lihat
+                                    View
                                 </a>
-                                <a href="/PWL-SAS/actions/cart.php?aksi=tambah&jenis=produk&id=<?php echo (int)$row['product_id']; ?>" class="th-btn th-btn-primary th-btn-sm">
+                                <a href="/PWL-SAS/actions/cart.php?action=add&type=product&id=<?php echo (int)$row['product_id']; ?>" class="th-btn th-btn-primary th-btn-sm">
                                     <i data-lucide="shopping-cart" class="w-3.5 h-3.5"></i>
-                                    Keranjang
+                                    Cart
                                 </a>
                             </div>
                         </div>
@@ -257,14 +257,14 @@ page_start($pageTitle);
     
     <section class="home-cta">
         <div class="home-cta-copy">
-            <h2 class="home-cta-title">Perangkat bermasalah? Teknisi kami siap datang.</h2>
+            <h2 class="home-cta-title">Devices bermasalah? Technicians we siap datang.</h2>
             <p class="home-cta-sub">
-                Pilih teknisi, tentukan layanan dan jadwal kunjungan. Proses cepat, harga transparan,
-                dan teknisi terverifikasi.
+                Choose technicians, tentukan services and schedule kunjungan. Proses cepat, price transparan,
+                and technicians terverifikasi.
             </p>
         </div>
         <a href="/PWL-SAS/pages/technician/" class="th-btn th-btn-primary">
-            Booking teknisi
+            Booking technicians
             <i data-lucide="arrow-right" class="w-4 h-4"></i>
         </a>
     </section>

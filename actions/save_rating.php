@@ -10,7 +10,7 @@ require_login();
 $product_id = input_number($_POST, "product_id");
 $rating = input_number($_POST, "rating");
 $review = input_text($_POST, "review");
-$balik = "/PWL-SAS/views/products/laptop.php?id=" . $product_id;
+$back = "/PWL-SAS/views/products/laptop.php?id=" . $product_id;
 
 if (!validate_id($product_id)) {
     header("Location: /PWL-SAS/mainpage.php");
@@ -21,7 +21,7 @@ $error = validate_rating($_POST);
 if ($error !== null) {
     $_SESSION["rating_pesan"] = $error;
     $_SESSION["rating_status"] = "error";
-    header("Location: " . $balik);
+    header("Location: " . $back);
     exit;
 }
 
@@ -29,9 +29,9 @@ if (save_rating($conn, $product_id, $_SESSION["user_id"], $rating, $review)) {
     $_SESSION["rating_pesan"] = "Terima kasih, rating kamu sudah disimpan.";
     $_SESSION["rating_status"] = "ok";
 } else {
-    $_SESSION["rating_pesan"] = "Rating gagal disimpan.";
+    $_SESSION["rating_pesan"] = "Rating failed disimpan.";
     $_SESSION["rating_status"] = "error";
 }
 
-header("Location: " . $balik);
+header("Location: " . $back);
 exit;

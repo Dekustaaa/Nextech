@@ -8,15 +8,15 @@ require_login();
 
 
 
-if (!isset($_SESSION['pesanan'])) {
+if (!isset($_SESSION['order'])) {
     header("Location: ../mainpage.php");
     exit;
 }
 
-$pesanan = $_SESSION['pesanan'];
+$order = $_SESSION['order'];
 
 $activeNav = 'cart';
-page_start("Pembayaran Berhasil - Nexatech");
+page_start("Payment Successful - Nexatech");
 ?>
 
 <div class="mx-auto w-full max-w-2xl px-4 py-8 sm:px-6">
@@ -31,9 +31,9 @@ page_start("Pembayaran Berhasil - Nexatech");
             </div>
 
             <p class="relative mt-4 text-[10px] font-extrabold uppercase tracking-[0.16em] text-emerald-600">Payment Successful</p>
-            <h1 class="relative mt-1 text-2xl font-extrabold tracking-tight text-slate-900">Pembayaran berhasil!</h1>
+            <h1 class="relative mt-1 text-2xl font-extrabold tracking-tight text-slate-900">Payment berhasil!</h1>
             <p class="relative mx-auto mt-2 max-w-md text-[12px] leading-relaxed text-slate-500">
-                Terima kasih sudah berbelanja di Nexatech. Pesanan Anda sedang kami proses.
+                Terima kasih sudah berbelanja in Nexatech. Orders You sedang we proses.
             </p>
         </div>
 
@@ -43,37 +43,37 @@ page_start("Pembayaran Berhasil - Nexatech");
                 <div class="summary-list">
                     <div class="summary-list-row">
                         <span>Nomor order</span>
-                        <strong>#<?php echo htmlspecialchars($pesanan['no_order']); ?></strong>
+                        <strong>#<?php echo htmlspecialchars($order['no_order']); ?></strong>
                     </div>
                     <div class="summary-list-row">
-                        <span>Tanggal</span>
-                        <strong><?php echo htmlspecialchars($pesanan['tanggal']); ?></strong>
+                        <span>Date</span>
+                        <strong><?php echo htmlspecialchars($order['date']); ?></strong>
                     </div>
                     <div class="summary-list-row">
-                        <span>Metode pembayaran</span>
-                        <strong><?php echo htmlspecialchars($pesanan['metode']); ?></strong>
+                        <span>Method payment</span>
+                        <strong><?php echo htmlspecialchars($order['method']); ?></strong>
                     </div>
                 </div>
 
                 <div class="summary-total mt-3">
                     <span>Total dibayar</span>
-                    <strong>Rp <?php echo number_format($pesanan['total'], 0, ',', '.'); ?></strong>
+                    <strong>Rp <?php echo number_format($order['total'], 0, ',', '.'); ?></strong>
                 </div>
             </div>
 
             <div class="mt-3 flex items-start gap-2 rounded-xl border border-brand-100 bg-brand-50/60 p-3 text-[10.5px] leading-relaxed text-slate-600">
                 <i data-lucide="truck" class="mt-0.5 h-4 w-4 shrink-0 text-brand-600"></i>
-                <span>Estimasi pengiriman 2-3 hari kerja. Teknisi akan menghubungi Anda untuk jadwal layanan.</span>
+                <span>Estimasi pengiriman 2-3 hari kerja. Technicians will menghubungi You for schedule services.</span>
             </div>
 
             <div class="mt-5 space-y-2">
                 <a href="../mainpage.php" class="th-btn th-btn-primary th-btn-full">
                     <i data-lucide="house" class="w-4 h-4"></i>
-                    Kembali ke beranda
+                    Back ke home
                 </a>
                 <a href="#" onclick="window.print(); return false;" class="th-btn th-btn-outline th-btn-full">
                     <i data-lucide="printer" class="w-4 h-4"></i>
-                    Cetak bukti pembayaran
+                    Cetak proof payment
                 </a>
             </div>
         </div>

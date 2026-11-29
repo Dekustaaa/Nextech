@@ -35,24 +35,24 @@ function mark_technician_available($conn, $id) {
     mysqli_query($conn, "UPDATE technicians SET status = 'tersedia' WHERE technician_id = $id");
 }
 
-function release_idle_technician($conn, $id, $kecuali_booking_id = 0) {
+function release_idle_technician($conn, $id, $exclude_booking_id = 0) {
     $id = (int)$id;
-    $kecuali_booking_id = (int)$kecuali_booking_id;
+    $exclude_booking_id = (int)$exclude_booking_id;
     if ($id <= 0) {
         return;
     }
     
     
-    $sql = "SELECT COUNT(*) AS jml FROM bookings
+    $sql = "SELECT COUNT(*) AS count FROM bookings
             WHERE technician_id = $id
-            AND booking_id != $kecuali_booking_id
-            AND status NOT IN ('Selesai', 'Dibatalkan')";
+            AND booking_id != $exclude_booking_id
+            AND status NOT IN ('Completed', 'Cancelled')";
     $query = mysqli_query($conn, $sql);
     if (!$query) {
         return;
     }
     $row = mysqli_fetch_assoc($query);
-    if ((int)($row["jml"] ?? 0) === 0) {
+    if ((int)($row["count"] ?? 0) === 0) {
         mark_technician_available($conn, $id);
     }
 }
@@ -73,37 +73,37 @@ function get_latest_booking($conn) {
     return $data;
 }
 
-function save_booking($conn, $no_booking, $nama, $telepon, $service_id, $technician_id, $alamat, $tanggal, $jam, $keluhan) {
+function save_booking($conn, $no_booking, $name, $phone, $service_id, $technician_id, $address, $date, $time, $complaint) {
     
     
     $service_id = (int)$service_id;
     $technician_id = (int)$technician_id;
     if ($technician_id > 0) {
         $stmt = mysqli_prepare($conn, "INSERT INTO bookings (no_booking, customer_name, phone, service_id, technician_id, address, tanggal, jam, keluhan) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)");
-        mysqli_stmt_bind_param($stmt, "sssiissss", $no_booking, $nama, $telepon, $service_id, $technician_id, $alamat, $tanggal, $jam, $keluhan);
+        mysqli_stmt_bind_param($stmt, "sssiissss", $no_booking, $name, $phone, $service_id, $technician_id, $address, $date, $time, $complaint);
         $ok = mysqli_stmt_execute($stmt);
         mysqli_stmt_close($stmt);
         return $ok;
     } else {
         $stmt = mysqli_prepare($conn, "INSERT INTO bookings (no_booking, customer_name, phone, service_id, technician_id, address, tanggal, jam, keluhan) VALUES (?, ?, ?, ?, NULL, ?, ?, ?, ?)");
-        mysqli_stmt_bind_param($stmt, "sssissss", $no_booking, $nama, $telepon, $service_id, $alamat, $tanggal, $jam, $keluhan);
+        mysqli_stmt_bind_param($stmt, "sssissss", $no_booking, $name, $phone, $service_id, $address, $date, $time, $complaint);
         $ok = mysqli_stmt_execute($stmt);
         mysqli_stmt_close($stmt);
         return $ok;
     }
 }
 
-function time_ago($waktu) {
+function time_ago($time) {
     
-    $selisih = time() - strtotime($waktu);
-    if ($selisih < 60) {
-        return "Baru saja";
+    $difference = time() - strtotime($time);
+    if ($difference < 60) {
+        return "New saja";
     }
-    if ($selisih < 3600) {
-        return floor($selisih / 60) . " menit lalu";
+    if ($difference < 3600) {
+        return floor($difference / 60) . " menit lalu";
     }
-    if ($selisih < 86400) {
-        return floor($selisih / 3600) . " jam lalu";
+    if ($difference < 86400) {
+        return floor($difference / 3600) . " time lalu";
     }
-    return floor($selisih / 86400) . " hari lalu";
+    return floor($difference / 86400) . " hari lalu";
 }

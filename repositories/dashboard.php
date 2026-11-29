@@ -7,20 +7,20 @@ function get_scalar($conn, $sql) {
     return $row ? (float) $row[0] : 0;
 }
 
-function format_rupiah($angka) {
+function format_rupiah($number) {
     
-    return "Rp " . number_format($angka, 0, ',', '.');
+    return "Rp " . number_format($number, 0, ',', '.');
 }
 
-function format_compact($angka) {
+function format_compact($number) {
     
-    if ($angka >= 1000000000) {
-        return "Rp " . number_format($angka / 1000000000, 1, ',', '.') . " M";
+    if ($number >= 1000000000) {
+        return "Rp " . number_format($number / 1000000000, 1, ',', '.') . " M";
     }
-    if ($angka >= 1000000) {
-        return "Rp " . number_format($angka / 1000000, 1, ',', '.') . " jt";
+    if ($number >= 1000000) {
+        return "Rp " . number_format($number / 1000000, 1, ',', '.') . " jt";
     }
-    return "Rp " . number_format($angka, 0, ',', '.');
+    return "Rp " . number_format($number, 0, ',', '.');
 }
 
 function get_status_color($status) {
@@ -31,10 +31,10 @@ function get_status_color($status) {
     if ($status == 'Dikonfirmasi' || $status == 'Diproses') {
         return 'bg-blue-100 text-blue-700';
     }
-    if ($status == 'Dikirim' || $status == 'Selesai') {
+    if ($status == 'Dikirim' || $status == 'Completed') {
         return 'bg-emerald-100 text-emerald-700';
     }
-    if ($status == 'Dibatalkan') {
+    if ($status == 'Cancelled') {
         return 'bg-red-100 text-red-600';
     }
     return 'bg-slate-100 text-slate-600';
@@ -57,7 +57,7 @@ function monthly_revenue($conn) {
     return get_scalar($conn, "SELECT COALESCE(SUM(total_amount), 0) FROM orders
                                     WHERE MONTH(order_date) = MONTH(CURDATE())
                                     AND YEAR(order_date) = YEAR(CURDATE())
-                                    AND status <> 'Dibatalkan'");
+                                    AND status <> 'Cancelled'");
 }
 
 function total_technicians($conn) {
@@ -94,7 +94,7 @@ function latest_orders($conn) {
     
     
     $sql = "(SELECT CONCAT('ORD-', o.order_id) AS kode,
-                    u.full_name AS pelanggan,
+                    u.full_name AS customers,
                     COALESCE((SELECT p.product_name
                               FROM order_items oi
                               JOIN products p ON oi.product_id = p.product_id
@@ -102,7 +102,7 @@ function latest_orders($conn) {
                               LIMIT 1), '-') AS item,
                     o.status AS status,
                     o.total_amount AS total,
-                    o.order_date AS waktu
+                    o.order_date AS time
              FROM orders o
              JOIN users u ON o.user_id = u.user_id)
             UNION ALL
@@ -114,7 +114,7 @@ function latest_orders($conn) {
                     b.created_at
              FROM bookings b
              JOIN services s ON b.service_id = s.service_id)
-            ORDER BY waktu DESC
+            ORDER BY time DESC
             LIMIT 5";
 
     $query = mysqli_query($conn, $sql);
@@ -127,11 +127,11 @@ function latest_orders($conn) {
 
 function popular_services($conn) {
     
-    $sql = "SELECT s.service_name, s.base_price, COUNT(b.booking_id) AS jumlah
+    $sql = "SELECT s.service_name, s.base_price, COUNT(b.booking_id) AS booking_count
             FROM services s
             LEFT JOIN bookings b ON s.service_id = b.service_id
             GROUP BY s.service_id
-            ORDER BY jumlah DESC
+            ORDER BY booking_count DESC
             LIMIT 5";
     $query = mysqli_query($conn, $sql);
     $data  = [];

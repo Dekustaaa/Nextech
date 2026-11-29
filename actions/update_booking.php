@@ -13,13 +13,13 @@ $status = input_text($_POST, "status");
 
 $error = validate_booking_update($_POST);
 if ($error !== null) {
-    $_SESSION["admin_pesan"] = $error;
+    $_SESSION["admin_message"] = $error;
     header("Location: /PWL-SAS/views/admin/booking.php");
     exit;
 }
 
-$teknisi_lama = 0;
-$status_lama = "";
+$old_technician = 0;
+$old_status = "";
 
 $stmt = mysqli_prepare($conn, "SELECT technician_id, status FROM bookings WHERE booking_id = ?");
 if ($stmt) {
@@ -27,8 +27,8 @@ if ($stmt) {
     mysqli_stmt_execute($stmt);
     $res = mysqli_stmt_get_result($stmt);
     if ($row = mysqli_fetch_assoc($res)) {
-        $teknisi_lama = (int)($row["technician_id"] ?? 0);
-        $status_lama = $row["status"] ?? "";
+        $old_technician = (int)($row["technician_id"] ?? 0);
+        $old_status = $row["status"] ?? "";
     }
     mysqli_stmt_close($stmt);
 }
@@ -47,26 +47,26 @@ if ($status != "") {
     mysqli_stmt_close($stmt);
 }
 
-$teknisi_akhir = $technician_id > 0 ? $technician_id : $teknisi_lama;
-$status_akhir = $status != "" ? $status : $status_lama;
+$final_technician = $technician_id > 0 ? $technician_id : $old_technician;
+$final_status = $status != "" ? $status : $old_status;
 
-if (in_array($status_akhir, ["Selesai", "Dibatalkan"], true)) {
+if (in_array($final_status, ["Completed", "Cancelled"], true)) {
 
-    if ($teknisi_akhir > 0) {
-        release_idle_technician($conn, $teknisi_akhir, $id);
+    if ($final_technician > 0) {
+        release_idle_technician($conn, $final_technician, $id);
     }
-    if ($technician_id > 0 && $teknisi_lama > 0 && $teknisi_lama !== $teknisi_akhir) {
-        release_idle_technician($conn, $teknisi_lama, $id);
+    if ($technician_id > 0 && $old_technician > 0 && $old_technician !== $final_technician) {
+        release_idle_technician($conn, $old_technician, $id);
     }
 } else {
-    if ($teknisi_akhir > 0) {
-        mark_technician_busy($conn, $teknisi_akhir);
+    if ($final_technician > 0) {
+        mark_technician_busy($conn, $final_technician);
     }
-    if ($technician_id > 0 && $teknisi_lama > 0 && $teknisi_lama !== $teknisi_akhir) {
-        release_idle_technician($conn, $teknisi_lama, $id);
+    if ($technician_id > 0 && $old_technician > 0 && $old_technician !== $final_technician) {
+        release_idle_technician($conn, $old_technician, $id);
     }
 }
 
-$_SESSION["admin_pesan"] = "Booking berhasil diubah.";
+$_SESSION["admin_message"] = "Booking berhasil diubah.";
 header("Location: /PWL-SAS/views/admin/booking.php");
 exit;
